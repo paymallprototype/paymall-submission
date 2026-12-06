@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE4E6"/>
+      <stop offset="100%" stop-color="#FFF1F2"/>
+    </linearGradient>
+    <linearGradient id="bfacade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#FED7AA"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bsky)"/>
+  <rect y="236" width="400" height="64" fill="#E7E5E4"/>
+  <rect y="236" width="400" height="6" fill="#D6D3D1"/>
+  <!-- Boutique Market Building -->
+  <rect x="46" y="64" width="308" height="172" rx="10" fill="url(#bfacade)"/>
+  <rect x="46" y="54" width="308" height="24" rx="5" fill="#9F1239"/>
+  <rect x="108" y="38" width="184" height="32" rx="6" fill="#4C0519"/>
+  <text x="200" y="59" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13.5" font-weight="800" letter-spacing="1.4" fill="#FFE089" text-anchor="middle">BAZAAR EXPRESS</text>
+  <!-- Striped Canopy -->
+  <path d="M38 92h324l8 26H30z" fill="#BE123C"/>
+  <rect x="64" y="92" width="28" height="26" fill="#FFF1F2" opacity="0.9"/>
+  <rect x="124" y="92" width="28" height="26" fill="#FFF1F2" opacity="0.9"/>
+  <rect x="184" y="92" width="28" height="26" fill="#FFF1F2" opacity="0.9"/>
+  <rect x="244" y="92" width="28" height="26" fill="#FFF1F2" opacity="0.9"/>
+  <rect x="304" y="92" width="28" height="26" fill="#FFF1F2" opacity="0.9"/>
+  <!-- Entrance & Display Windows -->
+  <rect x="64" y="130" width="84" height="106" rx="4" fill="#292524"/>
+  <rect x="70" y="136" width="72" height="96" fill="#FEF3C7" opacity="0.88"/>
+  <rect x="166" y="130" width="166" height="84" rx="6" fill="#FEF3C7" stroke="#44403C" stroke-width="4"/>
+  <!-- Spice Jars & Fresh Baskets -->
+  <circle cx="192" cy="180" r="13" fill="#F59E0B"/>
+  <circle cx="222" cy="180" r="13" fill="#DC2626"/>
+  <circle cx="252" cy="180" r="13" fill="#16A34A"/>
+  <circle cx="282" cy="180" r="13" fill="#EA580C"/>
+  <rect x="170" y="198" width="158" height="38" rx="4" fill="#92400E"/>
+  <rect x="178" y="203" width="44" height="14" rx="3" fill="#FBBF24"/>
+  <rect x="230" y="203" width="44" height="14" rx="3" fill="#F87171"/>
+  <rect x="282" y="203" width="38" height="14" rx="3" fill="#4ADE80"/>
+</svg>

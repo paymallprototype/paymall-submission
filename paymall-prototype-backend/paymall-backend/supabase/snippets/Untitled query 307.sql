@@ -1,0 +1,1 @@
+select count(*) as policies from pg_policies where schemaname = 'public';

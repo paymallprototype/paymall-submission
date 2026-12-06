@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayMall admin API test console</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--text:#1d1d1b;--muted:#6b6b66;--border:#dcdcd6;--accent:#1a6b4a;--accent-text:#fff;--bad:#b3261e;--soft:#eef3ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#212120;--text:#ececea;--muted:#9a9a94;--border:#3a3a37;--accent:#4cae86;--accent-text:#0d0d0c;--bad:#f2766d;--soft:#2a3330}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 14px}
+h2{font-size:15px;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+button{padding:9px 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 150px}
+.row>button{flex:0 0 auto}
+.status{font-size:13px;margin-top:8px;color:var(--muted)}
+.status.ok{color:var(--accent)}.status.err{color:var(--bad)}
+pre.out{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;overflow:auto;max-height:420px;font-size:12px;white-space:pre-wrap;word-break:break-word;margin:8px 0 0}
+.note{font-size:12px;color:var(--muted)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--soft);font-size:13px;margin-right:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>PayMall admin API test console</h1>
+
+<section>
+  <h2>1. Sign in</h2>
+  <label>Supabase project URL</label>
+  <input id="sbUrl" value="http://127.0.0.1:54321" autocomplete="off">
+  <label>Publishable (anon) key</label>
+  <input id="sbAnon" autocomplete="off">
+  <div class="row">
+    <div><label>Email</label><input id="email" type="email" autocomplete="username"></div>
+    <div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+    <button id="signIn" class="primary">Sign in</button>
+  </div>
+  <div id="authStatus" class="status">Not signed in.</div>
+  <div id="who" style="margin-top:8px"></div>
+</section>
+
+<section>
+  <h2>2. Try an endpoint</h2>
+  <label>Preset</label>
+  <select id="preset"></select>
+  <div class="row">
+    <div style="flex:0 0 110px"><label>Method</label>
+      <select id="method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></div>
+    <div style="flex:1 1 300px"><label>Path (after /functions/v1/)</label><input id="path" autocomplete="off"></div>
+  </div>
+  <label>Body (JSON, leave {} for none)</label>
+  <textarea id="body" rows="5">{}</textarea>
+  <div class="row" style="margin-top:8px"><button id="send" class="primary">Send</button></div>
+  <pre id="out" class="out">The reply appears here.</pre>
+  <div class="note">Copy a member id or store id from a reply and paste it into the path, replacing the word in angle brackets.</div>
+</section>
+
+<section>
+  <h2>3. Bulk import from a spreadsheet (CSV)</h2>
+  <div class="note" style="margin-bottom:6px">In Excel or Google Sheets, make columns named: name, barcode, category, unit, price, cost_price, quantity, low_stock_level (only name and price are required). Copy the cells including the header row and paste them here. The button builds an import request in step 2, as a dry run first.</div>
+  <textarea id="csv" rows="6" placeholder="name,barcode,category,unit,price,cost_price,quantity,low_stock_level&#10;Dairy Milk,9000000000124,Chocolate,pcs,20,17,40,10"></textarea>
+  <div class="row" style="margin-top:8px"><button id="csvBuild">Build import request</button></div>
+  <div id="csvStatus" class="status"></div>
+</section>
+
+<section>
+  <h2>4. Accept an invite (local testing)</h2>
+  <div class="note" style="margin-bottom:6px">Invite emails land in Mailpit at http://127.0.0.1:54324. Open the email and click the link. The page that opens will not load (no app exists yet), but the address bar now holds a long address. Copy it and paste it below. This sets the invited person's password so they can sign in above.</div>
+  <label>The long address from the browser (or just the access_token value)</label>
+  <textarea id="inviteLink" rows="3" placeholder="http://127.0.0.1:3000/#access_token=eyJ..."></textarea>
+  <div class="row">
+    <div><label>New password for this person</label><input id="newPw" type="password" autocomplete="new-password"></div>
+    <button id="setPw">Set password</button>
+  </div>
+  <div id="pwStatus" class="status"></div>
+</section>
+<p class="note">Runs only in your browser. Do not put this file on a public website.</p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const S = { access: "", refresh: "" };
+const base = () => $("sbUrl").value.trim().replace(/\/$/, "");
+const anon = () => $("sbAnon").value.trim();
+
+const PRESETS = [
+  ["Who am I", "GET", "me", {}],
+  ["Team: list members (owner)", "GET", "store-admin/team", {}],
+  ["Team: invite staff (owner)", "POST", "store-admin/team/invite", { email: "staff1@paymall.local", role: "staff", name: "Staff One" }],
+  ["Team: change a member's role (owner)", "PATCH", "store-admin/team/<member-id>", { role: "owner" }],
+  ["Team: remove a member (owner)", "DELETE", "store-admin/team/<member-id>", {}],
+  ["Catalog: list my store's products", "GET", "catalog/items", {}],
+  ["Catalog: low stock only", "GET", "catalog/items?low_stock=true", {}],
+  ["Catalog: search my products", "GET", "catalog/items?q=maggi", {}],
+  ["Catalog: one product", "GET", "catalog/items/<product-id>", {}],
+  ["Catalog: barcode lookup", "GET", "catalog/lookup?barcode=9000000000011", {}],
+  ["Catalog: search the shared catalog", "GET", "catalog/search?q=coca", {}],
+  ["Catalog: create a product and add it to my store", "POST", "catalog/products", { name: "Parle-G Biscuit", barcode: "9000000000100", category: "Biscuits", unit: "pcs", add_to_store: { price: 10, cost_price: 8, quantity: 50, low_stock_level: 12 } }],
+  ["Catalog: add an existing catalog product to my store", "POST", "catalog/items", { product_id: "<product-id>", price: 20, cost_price: 17, quantity: 10 }],
+  ["Catalog: change price and add stock", "PATCH", "catalog/items/<product-id>", { price: 15, add_quantity: 10 }],
+  ["Catalog: set stock exactly", "PATCH", "catalog/items/<product-id>", { set_quantity: 40 }],
+  ["Catalog: edit a product only my store sells", "PATCH", "catalog/products/<product-id>", { category: "Snacks" }],
+  ["Catalog: remove a product from my store", "DELETE", "catalog/items/<product-id>", {}],
+  ["Catalog: bulk import (dry run)", "POST", "catalog/import", { dry_run: true, rows: [{ name: "Dairy Milk", barcode: "9000000000124", category: "Chocolate", unit: "pcs", price: 20, quantity: 40 }] }],
+  ["Master: search the shared catalog", "GET", "platform-admin/catalog/products?q=maggi", {}],
+  ["Master: edit any shared product", "PATCH", "platform-admin/catalog/products/<product-id>", { category: "Soft drinks" }],
+  ["Shop: list open stores (as a customer)", "GET", "shop/stores", {}],
+  ["Shop: products of a store", "GET", "shop/stores/<store-id>/products?q=maggi", {}],
+  ["Shop: scan a barcode in a store", "GET", "shop/stores/<store-id>/products?barcode=9000000000035", {}],
+  ["Shop: my cart", "GET", "shop/cart?store_id=<store-id>", {}],
+  ["Shop: put an item in my cart (0 removes it)", "PUT", "shop/cart/items", { store_id: "<store-id>", product_id: "<product-id>", quantity: 2 }],
+  ["Shop: empty my cart", "DELETE", "shop/cart?store_id=<store-id>", {}],
+  ["Shop: checkout (pay at the counter or online)", "POST", "shop/checkout", { store_id: "<store-id>", idempotency_key: "order-1" }],
+  ["Shop: checkout for pickup", "POST", "shop/checkout", { store_id: "<store-id>", fulfilment_type: "pickup", pickup_at: "2026-12-31T10:00:00+05:30", idempotency_key: "order-2" }],
+  ["Shop: my orders", "GET", "shop/orders", {}],
+  ["Shop: one order", "GET", "shop/orders/<order-id>", {}],
+  ["Shop: cancel an unpaid order", "POST", "shop/orders/<order-id>/cancel", { reason: "changed my mind" }],
+  ["Pay: start paying for an order", "POST", "payments/start", { order_id: "<order-id>" }],
+  ["Pay: finish the payment (local test only)", "POST", "payments/mock/complete", { transaction_id: "<transaction-id>", outcome: "success" }],
+  ["Pay: payment status of an order", "GET", "payments/status?order_id=<order-id>", {}],
+  ["Store orders: list pending orders", "GET", "store-orders?status=pending", {}],
+  ["Store orders: list all of today's orders", "GET", "store-orders?status=any", {}],
+  ["Store orders: one order", "GET", "store-orders/<order-id>", {}],
+  ["Store orders: take payment at the counter", "POST", "store-orders/<order-id>/pay-counter", { method: "upi_qr", reference: "UPI-123" }],
+  ["Store orders: hand over a paid order", "POST", "store-orders/<order-id>/complete", {}],
+  ["Store orders: cancel an unpaid order", "POST", "store-orders/<order-id>/cancel", { reason: "customer left" }],
+  ["Purchases: record a wholesaler bill", "POST", "purchases", { supplier_name: "Metro Cash & Carry", note: "weekly order", cost_method: "average", items: [{ product_id: "<product-id>", quantity: 24, cost_price: 16 }] }],
+  ["Purchases: list bills (last 30 days)", "GET", "purchases?period=30d", {}],
+  ["Purchases: one bill", "GET", "purchases/<bill-id>", {}],
+  ["Purchases: cancel a bill entered by mistake", "POST", "purchases/<bill-id>/void", {}],
+  ["Purchases: what to reorder", "GET", "purchases/reorder-suggestions", {}],
+  ["Reports: today's summary", "GET", "reports/summary?period=today", {}],
+  ["Reports: this week", "GET", "reports/summary?period=week", {}],
+  ["Reports: this month", "GET", "reports/summary?period=month", {}],
+  ["Reports: day by day", "GET", "reports/daily?period=30d", {}],
+  ["Reports: best sellers by profit", "GET", "reports/top-products?period=30d&by=profit&limit=10", {}],
+  ["Reports: stock value and items not selling", "GET", "reports/stock", {}],
+  ["Reports: what was spent on wholesalers", "GET", "reports/purchases?period=30d", {}],
+  ["Customer bills: who owes something", "GET", "store-orders/dues", {}],
+  ["Customer bills: one customer's cart and unpaid orders", "GET", "store-orders/customers/<customer-id>/bill", {}],
+  ["Customer bills: turn their cart into an order", "POST", "store-orders/customers/<customer-id>/bill-cart", {}],
+  ["Refunds: refund a paid order (owner)", "POST", "store-orders/<order-id>/refund", { reason: "wrong item", restock: true }],
+  ["Refunds: payments waiting to be refunded", "GET", "store-orders/refunds-needed", {}],
+  ["Refunds: mark a payment as refunded", "POST", "store-orders/transactions/<transaction-id>/resolve-refund", { note: "returned via UPI app" }],
+  ["Master: cancel expired unpaid orders and return stock", "POST", "platform-admin/maintenance/expire-orders", {}],
+  ["Apply to open a store (any logged-in person)", "POST", "store-apply", { store_name: "Sunrise Mart", address: "Baner, Pune", phone: "9876543210", message: "A family kirana for 10 years" }],
+  ["My store applications", "GET", "store-apply", {}],
+  ["Master: waiting store applications", "GET", "platform-admin/applications?status=pending", {}],
+  ["Master: approve an application", "POST", "platform-admin/applications/<application-id>/approve", { note: "welcome" }],
+  ["Master: reject an application", "POST", "platform-admin/applications/<application-id>/reject", { note: "please add your shop licence" }],
+  ["Master: store detail", "GET", "platform-admin/stores/<store-id>", {}],
+  ["Master: add an owner to a store", "POST", "platform-admin/stores/<store-id>/owners", { email: "newowner@paymall.local", name: "New Owner" }],
+  ["Master: remove a team member", "DELETE", "platform-admin/stores/<store-id>/team/<member-id>", {}],
+  ["Master: find customers", "GET", "platform-admin/customers?q=ramesh", {}],
+  ["Master: customer detail", "GET", "platform-admin/customers/<customer-id>", {}],
+  ["Master: block a customer", "POST", "platform-admin/customers/<customer-id>/block", { reason: "fake orders" }],
+  ["Master: unblock a customer", "POST", "platform-admin/customers/<customer-id>/unblock", {}],
+  ["Master: find an order by number", "GET", "platform-admin/orders?order_number=1", {}],
+  ["Master: order detail", "GET", "platform-admin/orders/<order-id>", {}],
+  ["Master: payments waiting for a refund", "GET", "platform-admin/refunds-needed", {}],
+  ["Master: mark a payment refunded", "POST", "platform-admin/transactions/<transaction-id>/resolve-refund", { note: "refunded" }],
+  ["Master: duplicate products", "GET", "platform-admin/catalog/duplicates?threshold=0.7", {}],
+  ["Master: merge two products", "POST", "platform-admin/catalog/merge", { keep_product_id: "<product-id>", remove_product_id: "<other-product-id>" }],
+  ["Master: delete an unused product", "DELETE", "platform-admin/catalog/products/<product-id>", {}],
+  ["Master report: platform overview", "GET", "platform-admin/reports/overview?period=week", {}],
+  ["Master report: every store", "GET", "platform-admin/reports/stores?period=30d", {}],
+  ["Master report: voice latency and cost per store", "GET", "platform-admin/reports/voice?period=30d", {}],
+  ["Master: settings", "GET", "platform-admin/settings", {}],
+  ["Master: change how long unpaid orders hold stock", "PUT", "platform-admin/settings", { order_hold_minutes: 20 }],
+  ["Master: pricing rates", "GET", "platform-admin/pricing-rates", {}],
+  ["Master: change a pricing rate", "PUT", "platform-admin/pricing-rates", { key: "audio_in", value: 3 }],
+  ["Master: action log of everyone", "GET", "platform-admin/audit?limit=50", {}],
+  ["Master: list master admins", "GET", "platform-admin/admins", {}],
+  ["Master: platform stats", "GET", "platform-admin/stats", {}],
+  ["Master: list stores", "GET", "platform-admin/stores", {}],
+  ["Master: create a store with an owner", "POST", "platform-admin/stores", { name: "Test Mart", address: "Pune", phone: "9999922222", owner_email: "owner2@paymall.local", owner_name: "Owner Two" }],
+  ["Master: suspend a store", "PATCH", "platform-admin/stores/<store-id>", { status: "suspended" }],
+  ["Master: activate a store", "PATCH", "platform-admin/stores/<store-id>", { status: "active" }],
+  ["Master: add another master admin", "POST", "platform-admin/admins", { email: "admin2@paymall.local" }],
+];
+PRESETS.forEach((p, i) => { const o = document.createElement("option"); o.value = i; o.textContent = p[0]; $("preset").appendChild(o); });
+function applyPreset() { const p = PRESETS[$("preset").value]; $("method").value = p[1]; $("path").value = p[2]; $("body").value = JSON.stringify(p[3], null, 2); }
+$("preset").onchange = applyPreset; applyPreset();
+
+// remember the non-secret settings
+try { ["sbUrl", "sbAnon", "email"].forEach((k) => { const v = localStorage.getItem("pma_" + k); if (v) $(k).value = v; }); } catch (_) {}
+const saveSettings = () => { try { ["sbUrl", "sbAnon", "email"].forEach((k) => localStorage.setItem("pma_" + k, $(k).value)); } catch (_) {} };
+
+async function tokenRequest(grant, body) {
+  const r = await fetch(`${base()}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: anon(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "Sign-in failed");
+  S.access = j.access_token; S.refresh = j.refresh_token;
+}
+async function call(method, path, body) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const opts = { method, headers: { Authorization: "Bearer " + S.access, apikey: anon(), "Content-Type": "application/json" } };
+    if (method !== "GET" && method !== "DELETE" && body && Object.keys(body).length) opts.body = JSON.stringify(body);
+    const t0 = performance.now();
+    const r = await fetch(`${base()}/functions/v1/${path}`, opts);
+    if (r.status === 401 && attempt === 0 && S.refresh) { try { await tokenRequest("refresh_token", { refresh_token: S.refresh }); continue; } catch (_) {} }
+    const text = await r.text(); let data; try { data = JSON.parse(text); } catch (_) { data = text; }
+    return { status: r.status, ms: Math.round(performance.now() - t0), data };
+  }
+}
+async function whoAmI() {
+  const r = await call("GET", "me");
+  const w = $("who"); w.innerHTML = "";
+  if (r.status !== 200) { w.textContent = "Could not load /me: " + JSON.stringify(r.data); return; }
+  const d = r.data, add = (t) => { const s = document.createElement("span"); s.className = "badge"; s.textContent = t; w.appendChild(s); };
+  add("opens: " + d.home);
+  if (d.is_platform_admin) add("master admin");
+  if (d.business) add(`${d.business.role} of ${d.business.store.name} (${d.business.store.status})`);
+  if (d.customer) add("customer");
+}
+$("signIn").onclick = async () => {
+  const st = $("authStatus");
+  try {
+    st.className = "status"; st.textContent = "Signing in...";
+    await tokenRequest("password", { email: $("email").value.trim(), password: $("password").value });
+    saveSettings(); st.textContent = "Signed in as " + $("email").value.trim(); st.className = "status ok";
+    await whoAmI();
+  } catch (e) { S.access = ""; st.textContent = e.message; st.className = "status err"; }
+};
+$("password").addEventListener("keydown", (e) => { if (e.key === "Enter") $("signIn").click(); });
+
+$("send").onclick = async () => {
+  if (!S.access) { $("out").textContent = "Sign in first (step 1)."; return; }
+  let body = {}; try { body = JSON.parse($("body").value || "{}"); } catch (_) { $("out").textContent = "The body is not valid JSON."; return; }
+  const path = $("path").value.trim();
+  if (/[<>]/.test(path)) { $("out").textContent = "Replace the word in angle brackets with a real id first."; return; }
+  $("out").textContent = "Sending...";
+  const r = await call($("method").value, path, body);
+  $("out").textContent = `${r.status}  (${r.ms} ms)\n\n` + JSON.stringify(r.data, null, 2);
+};
+
+function parseCsv(text) {
+  // handles quotes, commas and tabs (pasted spreadsheet cells are tab separated)
+  const sep = text.includes("\t") ? "\t" : ",";
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cur); cur = ""; if (row.some((x) => x.trim() !== "")) rows.push(row); row = []; }
+    else cur += ch;
+  }
+  row.push(cur); if (row.some((x) => x.trim() !== "")) rows.push(row);
+  return rows;
+}
+$("csvBuild").onclick = () => {
+  const st = $("csvStatus"); st.className = "status";
+  try {
+    const grid = parseCsv($("csv").value.trim());
+    if (grid.length < 2) throw new Error("Paste the header row and at least one product row.");
+    const head = grid[0].map((h) => h.trim().toLowerCase());
+    if (!head.includes("name") || !head.includes("price")) throw new Error("The header row needs at least the columns name and price.");
+    const NUM = ["price", "cost_price", "quantity", "low_stock_level"];
+    const rows = grid.slice(1).map((cells) => {
+      const o = {};
+      head.forEach((h, i) => { const v = (cells[i] ?? "").trim(); if (v === "") return; o[h] = NUM.includes(h) ? Number(v) : v; });
+      return o;
+    });
+    $("method").value = "POST"; $("path").value = "catalog/import";
+    $("body").value = JSON.stringify({ dry_run: true, rows }, null, 2);
+    st.textContent = `${rows.length} rows ready in step 2 as a dry run. Press Send to check them, then change "dry_run": true to false and Send again to import.`; st.className = "status ok";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (e) { st.textContent = e.message; st.className = "status err"; }
+};
+
+$("setPw").onclick = async () => {
+  const st = $("pwStatus"); st.className = "status";
+  try {
+    const raw = $("inviteLink").value.trim();
+    const m = raw.match(/access_token=([^&\s]+)/);
+    const token = m ? m[1] : raw;
+    if (!token) throw new Error("Could not find an access_token in what you pasted.");
+    const pw = $("newPw").value; if (pw.length < 6) throw new Error("Choose a password with at least 6 characters.");
+    const r = await fetch(`${base()}/auth/v1/user`, { method: "PUT", headers: { apikey: anon(), Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ password: pw }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.msg || j.message || j.error_description || "Could not set the password");
+    $("email").value = j.email || $("email").value; saveSettings();
+    st.textContent = `Password set for ${j.email}. Now sign in above with that email and password.`; st.className = "status ok";
+  } catch (e) { st.textContent = e.message; st.className = "status err"; }
+};
+</script>
+</body>
+</html>

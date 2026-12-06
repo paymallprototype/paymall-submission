@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayMall voice agent: pilot</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--text:#1d1d1b;--muted:#6b6b66;--border:#dcdcd6;--accent:#1a6b4a;--accent-text:#fff;--bad:#b3261e;--soft:#eef3ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#212120;--text:#ececea;--muted:#9a9a94;--border:#3a3a37;--accent:#4cae86;--accent-text:#0d0d0c;--bad:#f2766d;--soft:#2a3330}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 14px}
+h2{font-size:15px;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+button{padding:10px 16px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 150px}
+.ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ctl button{padding:14px 6px;font-weight:600}
+#ptt{width:100%;margin-top:10px;padding:26px 10px;font-size:17px;font-weight:700;user-select:none;touch-action:none}
+#ptt.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;background:var(--soft);margin-right:8px}
+.pill.live{background:var(--accent);color:var(--accent-text)}
+.pill.err{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.meter{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .08s}
+.status{font-size:13px;margin-top:8px;color:var(--muted)}
+.status.ok{color:var(--accent)}.status.err{color:var(--bad)}
+#log{max-height:40vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.msg{max-width:90%;padding:7px 11px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word;font-size:14px}
+.msg.user{align-self:flex-end;background:var(--accent);color:var(--accent-text)}
+.msg.bot{align-self:flex-start;background:var(--soft)}
+.msg.sys{align-self:center;color:var(--muted);font-size:12px;padding:2px}
+details.act{align-self:flex-start;font-size:12px;color:var(--muted);max-width:95%}
+details.act pre{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.confirm{border:1px solid var(--accent);border-radius:10px;padding:10px;margin-top:10px;background:var(--soft)}
+.hidden{display:none}
+.note{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th,td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--border)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+.alog{font-size:13px;border-bottom:1px solid var(--border);padding:5px 0;display:flex;gap:8px}
+.alog time{color:var(--muted);white-space:nowrap}
+.alog.undone span{text-decoration:line-through;color:var(--muted)}
+.tag{font-size:11px;border:1px solid var(--border);border-radius:99px;padding:0 7px;color:var(--muted);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>PayMall voice agent: pilot console</h1>
+
+<section>
+  <h2>1. Sign in to Supabase</h2>
+  <label>Supabase project URL</label>
+  <input id="sbUrl" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off">
+  <label>Supabase anon / publishable key</label>
+  <input id="sbAnon" autocomplete="off">
+  <div class="row">
+    <div><label>Email</label><input id="email" type="email" autocomplete="username"></div>
+    <div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+    <button id="signIn" class="primary">Sign in</button>
+  </div>
+  <div id="authStatus" class="status">Not signed in.</div>
+</section>
+
+<section>
+  <h2>2. Gemini and noise settings</h2>
+  <label>Gemini API key</label>
+  <input id="geminiKey" type="password" placeholder="AIza..." autocomplete="off">
+  <label>Live model (voice agent)</label>
+  <div class="row"><div><input id="model" list="models" value="gemini-3.8-live"></div><button id="listModels">List models</button></div>
+  <datalist id="models"><option value="gemini-3.8-live"><option value="gemini-3.8-live-extended-thinking"><option value="gemini-3.1-flash-live-preview"></datalist>
+  <div id="modelStatus" class="status"></div>
+  <div class="row">
+    <div>
+      <label>Setting preset</label>
+      <select id="preset">
+        <option value="">Choose a preset...</option>
+        <option value="quiet">Quiet room</option>
+        <option value="busy">Busy counter (customers talking nearby)</option>
+        <option value="loud">Very noisy (use push-to-talk)</option>
+      </select>
+    </div>
+    <div>
+      <label>Listening mode</label>
+      <select id="mode">
+        <option value="auto">Hands-free (listens all the time)</option>
+        <option value="ptt">Push-to-talk (hold a button while speaking)</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div><label>Start of speech</label>
+      <select id="startSens"><option value="">Default</option><option value="START_SENSITIVITY_LOW">Low: ignore quiet or distant voices</option><option value="START_SENSITIVITY_HIGH">High</option></select></div>
+    <div><label>End of speech</label>
+      <select id="endSens"><option value="">Default</option><option value="END_SENSITIVITY_LOW">Low: wait longer before replying</option><option value="END_SENSITIVITY_HIGH">High: reply sooner</option></select></div>
+    <div><label>Silence before reply (ms, max 2000)</label><input id="silenceMs" type="number" min="0" max="2000" placeholder="default"></div>
+    <div><label>Speech needed to start (ms)</label><input id="prefixMs" type="number" min="0" max="1000" placeholder="default"></div>
+  </div>
+  <div class="row">
+    <div><label>Ignore sounds quieter than (0 = off)</label><input id="gate" type="number" min="0" max="0.2" step="0.005" value="0"></div>
+    <button id="calib" disabled>Measure shop noise (stay quiet 3 s)</button>
+  </div>
+  <label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input id="captions" type="checkbox" style="width:auto" checked> Show captions (a side copy for reading; the voice path stays audio to audio)</label>
+  <div class="row">
+    <div><label>Captions of your speech come from</label>
+      <select id="capSrc">
+        <option value="dedicated">Separate transcriber model (extra audio stream, extra cost)</option>
+        <option value="builtin">Built-in captions of the voice agent session (no extra stream)</option>
+      </select></div>
+    <div id="trBox"><label>Transcription model</label>
+      <input id="trModel" list="trModels" value="gemini-3.5-transcribe-live">
+      <datalist id="trModels"><option value="gemini-3.5-transcribe-live"></datalist></div>
+  </div>
+  <div class="note">What the agent says is always captioned by the voice session itself. Only your speech can use a separate transcriber.</div>
+  <label style="display:flex;gap:6px;align-items:center"><input id="remember" type="checkbox" style="width:auto"> Remember the API key on this computer (leave off on a shared computer)</label>
+  <div class="note">Settings apply when you press Start or Restart.</div>
+</section>
+
+<section>
+  <h2>3. Talk to the agent</h2>
+  <div class="note" style="margin-bottom:10px">Try: "Change Maggi price to 15", then "yes", then "undo that". Use a close microphone or headset at a busy counter.</div>
+  <div class="ctl">
+    <button id="bStart" class="primary">Start</button>
+    <button id="bPause" disabled>Pause</button>
+    <button id="bEnd" class="danger" disabled>End</button>
+    <button id="bRestart" disabled>Restart</button>
+  </div>
+  <button id="ptt" class="hidden">Hold to talk (or hold the Space bar)</button>
+  <div style="margin-top:10px"><span id="pill" class="pill">Idle</span><span id="stateMsg" class="note"></span></div>
+  <div class="meter"><i id="meter"></i></div>
+  <div id="pending" class="confirm hidden">
+    <div id="pendingText" style="margin-bottom:8px"></div>
+    <div class="row"><button id="yes" class="primary">Confirm</button><button id="no">Cancel</button></div>
+    <div class="note" style="margin-top:6px">You can also just say yes or no.</div>
+  </div>
+  <div id="log"></div>
+</section>
+
+<section>
+  <h2>4. Live action log (this store)</h2>
+  <div id="alog" class="note">Sign in to see the latest changes made by the agent.</div>
+</section>
+
+<section>
+  <h2>5. Measurements</h2>
+  <div id="stats" class="note">No session yet.</div>
+  <table id="lat"><thead><tr><th>Tool</th><th>Heard → asked</th><th>Database round trip</th><th>Function time</th><th>→ first sound</th><th>Total</th><th>Voice → DB</th></tr></thead><tbody id="latBody"></tbody></table>
+  <div id="pct" class="note" style="margin-top:6px"></div>
+  <div class="note" style="margin-top:6px">Times are in milliseconds, measured in this browser. "Heard" is the last moment your voice was detected. Voice → DB is heard → database result back. For a price change, the database write happens at the confirm step.</div>
+</section>
+<p class="note">Runs only in your browser. Keys go only to Supabase and Google. Do not put this file on a public website.</p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const S = { access: "", refresh: "", uid: "", storeId: "", buId: "", tools: [], pending: null,
+  rates: { audio_in: 3, audio_out: 12, text_in: 0.75, text_out: 4.5, inr_per_usd: 90, transcribe_in: 3.5, transcribe_out: 21 } };
+const A = { ws: null, micCtx: null, playCtx: null, stream: null, node: null, nextTime: 0, sources: [], micOn: false, closing: false,
+  layout: 0, retried: false, noRtc: false, pttHeld: false, gateUntil: 0, lastVoiceAt: 0, heardVoice: false, audioStarted: false,
+  pendingTools: null, sessionId: null, calib: null, flushTimer: null, stats: null, warned: false, trWs: null, trReady: false, trEl: null };
+const M = []; // measurements shown in the table
+let state = "idle", lastRole = null, lastEl = null, LAST_MS = null;
+const mode = () => $("mode").value;
+const newStats = () => ({ micSec: 0, playSec: 0, turns: 0, trSec: 0, trChars: 0, usage: { ai: 0, ao: 0, ti: 0, to: 0, th: 0 } });
+
+// ---------- settings ----------
+const SAVE = ["sbUrl", "sbAnon", "email", "model", "mode", "startSens", "endSens", "silenceMs", "prefixMs", "gate", "capSrc", "trModel"];
+function load() { try { SAVE.forEach((k) => { const v = localStorage.getItem("pmp_" + k); if (v !== null) $(k).value = v; }); if (localStorage.getItem("pmp_remember") === "1") { $("remember").checked = true; const v = localStorage.getItem("pmp_geminiKey"); if (v) $("geminiKey").value = v; } } catch (_) {} }
+function save() { try { SAVE.forEach((k) => localStorage.setItem("pmp_" + k, $(k).value)); localStorage.setItem("pmp_remember", $("remember").checked ? "1" : "0"); $("remember").checked ? localStorage.setItem("pmp_geminiKey", $("geminiKey").value) : localStorage.removeItem("pmp_geminiKey"); } catch (_) {} }
+function applyPreset(p) {
+  const set = (a, b, c, d, e, f) => { $("startSens").value = a; $("endSens").value = b; $("silenceMs").value = c; $("prefixMs").value = d; $("mode").value = e; if (f != null) $("gate").value = f; };
+  if (p === "quiet") set("", "", "", "", "auto", 0);
+  if (p === "busy") set("START_SENSITIVITY_LOW", "END_SENSITIVITY_LOW", 1000, 300, "auto", null);
+  if (p === "loud") set("START_SENSITIVITY_LOW", "END_SENSITIVITY_LOW", 1000, 300, "ptt", 0);
+  save(); setState(state, $("stateMsg").textContent);
+}
+
+// ---------- helpers ----------
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const baseUrl = () => $("sbUrl").value.trim().replace(/\/$/, "");
+const fnUrl = () => baseUrl() + "/functions/v1/agent-tools";
+const toIST = (iso) => new Date(Date.parse(iso) + 5.5 * 3600e3).toISOString().slice(11, 16);
+function logLine(kind, text) { const m = el("div", "msg " + kind, text); $("log").appendChild(m); $("log").scrollTop = 1e9; return m; }
+function addAct(name, args, res) {
+  const d = el("details", "act"); d.appendChild(el("summary", null, "Tool: " + name + (res && res.ok === false ? " (error)" : "")));
+  d.appendChild(el("pre", null, "args: " + JSON.stringify(args, null, 1) + "\nresult: " + JSON.stringify(res, null, 1)));
+  $("log").appendChild(d); $("log").scrollTop = 1e9;
+}
+function caption(role, text) {
+  if (!$("captions").checked || !text) return;
+  if (role !== lastRole || !lastEl) { lastEl = logLine(role, ""); lastRole = role; }
+  lastEl.textContent += text; $("log").scrollTop = 1e9;
+}
+const b64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+const pct = (arr, p) => { if (!arr.length) return null; const a = [...arr].sort((x, y) => x - y); return Math.round(a[Math.min(a.length - 1, Math.floor(p * a.length))]); };
+
+// ---------- state + buttons ----------
+function setState(s, msg) {
+  state = s;
+  const names = { idle: "Idle", connecting: "Connecting...", live: "Listening", paused: "Paused", ended: "Ended" };
+  const p = $("pill"); p.textContent = names[s]; p.className = "pill" + (s === "live" ? " live" : "") + (msg && s === "ended" && /error|closed|rejected/i.test(msg) ? " err" : "");
+  $("stateMsg").textContent = msg || "";
+  $("bStart").disabled = !(s === "idle" || s === "ended");
+  $("bPause").disabled = !(s === "live" || s === "paused");
+  $("bPause").textContent = s === "paused" ? "Resume" : "Pause";
+  $("bEnd").disabled = !(s === "connecting" || s === "live" || s === "paused");
+  $("bRestart").disabled = !(s === "live" || s === "paused" || s === "ended");
+  $("calib").disabled = !(s === "live" || s === "paused");
+  $("ptt").classList.toggle("hidden", mode() !== "ptt");
+  $("ptt").disabled = s !== "live";
+  if (s !== "live") $("meter").style.width = "0";
+}
+
+// ---------- Supabase ----------
+async function authRequest(grant, body) {
+  const r = await fetch(`${baseUrl()}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: $("sbAnon").value.trim(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "Sign-in failed");
+  S.access = j.access_token; S.refresh = j.refresh_token; if (j.user) S.uid = j.user.id;
+}
+async function rest(method, path, body, prefer) {
+  for (let a = 0; a < 2; a++) {
+    const r = await fetch(`${baseUrl()}/rest/v1/${path}`, { method, keepalive: method !== "GET",
+      headers: { apikey: $("sbAnon").value.trim(), Authorization: "Bearer " + S.access, "Content-Type": "application/json", ...(prefer ? { Prefer: prefer } : {}) },
+      body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 401 && a === 0 && S.refresh) { try { await authRequest("refresh_token", { refresh_token: S.refresh }); continue; } catch (_) {} }
+    const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (_) {}
+    if (!r.ok) throw new Error((j && (j.message || j.error)) || t || String(r.status));
+    return j;
+  }
+}
+async function signIn() {
+  const st = $("authStatus");
+  try {
+    st.className = "status"; st.textContent = "Signing in...";
+    await authRequest("password", { email: $("email").value.trim(), password: $("password").value });
+    save(); await loadTools();
+    const bu = await rest("GET", `business_users?select=business_user_id,store_id&auth_user_id=eq.${S.uid}`);
+    if (!bu.length) throw new Error("This account is not a business user.");
+    S.buId = bu[0].business_user_id; S.storeId = bu[0].store_id;
+    try { (await rest("GET", "pricing_rates?select=key,value")).forEach((x) => S.rates[x.key] = Number(x.value)); } catch (_) {}
+    st.textContent = `Signed in as ${$("email").value.trim()}. ${S.tools.length} tools loaded.`; st.className = "status ok";
+    refreshLog();
+  } catch (e) { S.access = ""; st.textContent = e.message; st.className = "status err"; }
+}
+async function callTool(tool, args, token) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = await fetch(fnUrl(), { method: "POST", headers: { Authorization: "Bearer " + S.access, apikey: $("sbAnon").value.trim(), "Content-Type": "application/json" }, body: JSON.stringify({ tool, args, confirmation_token: token }) });
+    if (r.status === 401 && attempt === 0 && S.refresh) { try { await authRequest("refresh_token", { refresh_token: S.refresh }); continue; } catch (_) {} }
+    const t = await r.text(); let j; try { j = JSON.parse(t); } catch (_) { j = { ok: false, error: t }; }
+    LAST_MS = j.server_ms ?? null; return j;
+  }
+}
+async function loadTools() {
+  const r = await fetch(fnUrl(), { headers: { Authorization: "Bearer " + S.access, apikey: $("sbAnon").value.trim() } });
+  if (!r.ok) throw new Error("Signed in, but could not load tools (" + r.status + "). Is agent-tools deployed?");
+  S.tools = (await r.json()).tools;
+}
+
+// ---------- live action log (refreshes every 3 seconds) ----------
+async function refreshLog() {
+  if (!S.access || !S.storeId) return;
+  try {
+    const rows = await rest("GET", `audit_logs?select=created_at,action,undone_at&store_id=eq.${S.storeId}&order=created_at.desc&limit=12`);
+    const box = $("alog"); box.className = ""; box.innerHTML = "";
+    if (!rows.length) { box.className = "note"; box.textContent = "No actions yet."; return; }
+    rows.forEach((r) => { const d = el("div", "alog" + (r.undone_at ? " undone" : "")); d.appendChild(el("time", null, toIST(r.created_at))); d.appendChild(el("span", null, r.action)); if (r.undone_at) d.appendChild(el("span", "tag", "undone")); box.appendChild(d); });
+  } catch (e) { $("alog").className = "note"; $("alog").textContent = "Could not load the action log: " + e.message; }
+}
+setInterval(refreshLog, 3000);
+
+// ---------- metrics ----------
+function postMetric(row) {
+  if (!A.sessionId || !S.storeId) return;
+  rest("POST", "agent_metrics", { session_id: A.sessionId, store_id: S.storeId, business_user_id: S.buId, ...row }).catch(() => {});
+}
+function flushSession(final) {
+  if (!A.sessionId || !A.stats) return Promise.resolve();
+  const body = { mic_seconds: +A.stats.micSec.toFixed(2), playback_seconds: +A.stats.playSec.toFixed(2), turns: A.stats.turns, transcribe_seconds: +A.stats.trSec.toFixed(2), transcribe_chars: A.stats.trChars };
+  if (final) body.ended_at = new Date().toISOString();
+  return rest("PATCH", `agent_sessions?session_id=eq.${A.sessionId}`, body).catch(() => {});
+}
+async function createSession() {
+  A.stats = newStats();
+  try {
+    const rows = await rest("POST", "agent_sessions", { store_id: S.storeId, business_user_id: S.buId, model: $("model").value.trim(), input_mode: mode() === "ptt" ? "push_to_talk" : "auto" }, "return=representation");
+    A.sessionId = rows[0].session_id;
+    A.flushTimer = setInterval(() => flushSession(false), 30000);
+  } catch (e) { A.sessionId = null; logLine("sys", "Measurements are not being saved (" + e.message + "). Run 05_pilot_features.sql in Supabase."); }
+}
+function addMeasure(m) {
+  M.push(m); if (M.length > 8) M.shift();
+  const tb = $("latBody"); tb.innerHTML = "";
+  const f = (v) => v == null ? "-" : Math.round(v);
+  M.forEach((x) => { const tr = el("tr"); [x.tool, x.a, x.b, x.s, x.c, x.t, x.a != null && x.b != null ? x.a + x.b : null].forEach((v, i) => tr.appendChild(el("td", null, i === 0 ? v : f(v)))); tb.appendChild(tr); });
+  const v = M.filter((x) => x.a != null && x.b != null).map((x) => x.a + x.b);
+  $("pct").textContent = v.length ? `Voice → DB over last ${v.length} calls: median ${pct(v, 0.5)} ms, slowest-5% ${pct(v, 0.95)} ms` : "";
+}
+function renderStats() {
+  const st = A.stats; if (!st) return;
+  const r = S.rates, u = st.usage;
+  const fromMin = (st.micSec * 25 * r.audio_in + st.playSec * 25 * r.audio_out) / 1e6;
+  const fromTok = (u.ai * r.audio_in + u.ao * r.audio_out + u.ti * r.text_in + (u.to + u.th) * r.text_out) / 1e6;
+  const tr = (st.trSec * 25 * r.transcribe_in + (st.trChars / 4) * r.transcribe_out) / 1e6;
+  $("stats").textContent = `This session: you spoke ${(st.micSec / 60).toFixed(1)} min, agent spoke ${(st.playSec / 60).toFixed(1)} min, ${st.turns} turns. ` +
+    `Voice agent cost so far: about $${fromMin.toFixed(4)} (₹${(fromMin * r.inr_per_usd).toFixed(2)}) from minutes, $${fromTok.toFixed(4)} from reported tokens.` +
+    (st.trSec > 0 ? ` Separate transcriber (estimate): $${tr.toFixed(4)} for ${(st.trSec / 60).toFixed(1)} min of your audio.` : "");
+}
+setInterval(renderStats, 1000);
+function onFirstAudio() {
+  const now = performance.now();
+  if (A.pendingTools && A.pendingTools.length) {
+    A.pendingTools.forEach((p) => {
+      const c = Math.round(now - p.tResp), t = p.lastVoice ? Math.round(now - p.lastVoice) : null;
+      addMeasure({ tool: p.tool, a: p.a, b: p.b, s: p.s, c, t });
+      postMetric({ kind: "tool", tool: p.tool, ms_speech_to_toolcall: p.a, ms_tool_roundtrip: p.b, ms_tool_server: p.s, ms_to_first_audio: c, ms_total: t, ok: p.ok });
+    });
+    A.pendingTools = null;
+  } else if (A.heardVoice && A.lastVoiceAt) {
+    const t = Math.round(now - A.lastVoiceAt);
+    if (t < 30000) { addMeasure({ tool: "(answer only)", a: null, b: null, s: null, c: t, t }); postMetric({ kind: "turn", ms_total: t }); }
+  }
+  A.heardVoice = false;
+}
+function onUsage(u) {
+  const sum = (arr, mod) => (arr || []).filter((x) => x.modality === mod).reduce((s, x) => s + (x.tokenCount || 0), 0);
+  const row = { tok_audio_in: sum(u.promptTokensDetails, "AUDIO"), tok_text_in: sum(u.promptTokensDetails, "TEXT"), tok_audio_out: sum(u.responseTokensDetails, "AUDIO"), tok_text_out: sum(u.responseTokensDetails, "TEXT"), tok_thoughts: u.thoughtsTokenCount || 0 };
+  if (!u.promptTokensDetails && u.promptTokenCount) row.tok_text_in = u.promptTokenCount;
+  if (!u.responseTokensDetails && u.responseTokenCount) row.tok_audio_out = u.responseTokenCount;
+  const t = A.stats.usage; t.ai += row.tok_audio_in; t.ao += row.tok_audio_out; t.ti += row.tok_text_in; t.to += row.tok_text_out; t.th += row.tok_thoughts;
+  postMetric({ kind: "usage", ...row, raw: u });
+}
+
+// ---------- pending confirmation (held by this page) ----------
+function setPending(p) { S.pending = p; $("pendingText").textContent = p.preview; $("pending").classList.remove("hidden"); }
+function clearPending() { S.pending = null; $("pending").classList.add("hidden"); }
+async function doConfirm() {
+  const p = S.pending; if (!p) return { error: "Nothing is waiting for confirmation." };
+  clearPending();
+  const res = await callTool(p.tool, p.args, p.token);
+  addAct(p.tool + " (confirmed)", p.args, res); refreshLog();
+  return res.ok ? res.result : { error: res.error };
+}
+function doCancel() { clearPending(); return { cancelled: true, message: "Cancelled. Nothing was changed." }; }
+function sendText(text) { if (A.ws && A.ws.readyState === 1) A.ws.send(JSON.stringify({ realtimeInput: { text } })); }
+
+// ---------- tools for the live model ----------
+function liveDecls(model) {
+  const behavior = model.includes("extended-thinking") ? "NON_BLOCKING" : (model.includes("3.8") ? "BLOCKING" : null);
+  const decls = S.tools.map((d) => {
+    const c = JSON.parse(JSON.stringify(d));
+    if (c.parameters && c.parameters.properties) delete c.parameters.properties.confirmation_token;
+    if (!c.parameters || !Object.keys(c.parameters.properties || {}).length) delete c.parameters;
+    if (behavior) c.behavior = behavior;
+    return c;
+  });
+  const extra = [{ name: "confirm_pending_action", description: "Make the change that is waiting for the owner's confirmation. Call only right after the owner clearly said yes." },
+                 { name: "cancel_pending_action", description: "Cancel the change that is waiting for confirmation, when the owner says no or changes their mind." }];
+  extra.forEach((d) => { if (behavior) d.behavior = behavior; decls.push(d); });
+  return decls;
+}
+async function runLiveTool(fc) {
+  const name = fc.name, args = fc.args || {};
+  if (name === "confirm_pending_action") { const r = await doConfirm(); return { result: r, ms: LAST_MS }; }
+  if (name === "cancel_pending_action") return { result: doCancel(), ms: null };
+  delete args.confirmation_token;
+  const res = await callTool(name, args);
+  addAct(name, args, res); refreshLog();
+  if (res.ok && res.result && res.result.needs_confirmation) {
+    if (S.pending) return { result: { error: "Another change is already waiting. Ask the owner to confirm or cancel it first." }, ms: res.server_ms };
+    setPending({ tool: name, args, token: res.result.confirmation_token, preview: res.result.preview });
+    return { result: { status: "awaiting_owner_confirmation", preview: res.result.preview, instruction: "Read this preview to the owner clearly, including the product and the old and new values, and ask if you should go ahead. Only after they clearly say yes, call confirm_pending_action. If they say no, call cancel_pending_action." }, ms: res.server_ms };
+  }
+  return { result: res.ok ? res.result : { error: res.error }, ms: res.server_ms };
+}
+async function handleToolCall(tc) {
+  const tCall = performance.now(), lastVoice = A.lastVoiceAt || null;
+  A.audioStarted = false;
+  const out = [], rows = [];
+  for (const fc of tc.functionCalls || []) {
+    const t1 = performance.now();
+    let result, ms = null, ok = true;
+    try { const r = await runLiveTool(fc); result = r.result; ms = r.ms; } catch (e) { result = { error: e.message }; ok = false; }
+    const t2 = performance.now();
+    out.push({ id: fc.id, name: fc.name, response: { result } });
+    rows.push({ tool: fc.name, a: lastVoice ? Math.round(tCall - lastVoice) : null, b: Math.round(t2 - t1), s: ms, ok, lastVoice });
+  }
+  if (A.ws && A.ws.readyState === 1) A.ws.send(JSON.stringify({ toolResponse: { functionResponses: out } }));
+  const tResp = performance.now();
+  A.pendingTools = rows.map((r) => ({ ...r, tResp }));
+}
+function systemPrompt() {
+  const date = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const day = new Date().toLocaleDateString("en-IN", { weekday: "long", timeZone: "Asia/Kolkata" });
+  return `You are the PayMall voice assistant for the owner of a small grocery (kirana) store in India. Today is ${day}, ${date} (India time).
+You are talking by voice. Speak briefly and naturally in the language the owner speaks (English, Hindi or a mix). Say amounts naturally, for example "fifteen rupees".
+The shop is noisy. Customers, staff, phones and TVs may be heard nearby. Only act on clear requests from the owner who is speaking to you. If the speech is unclear, cut off, or sounds like other people talking to each other, do nothing and say only: "Sorry, I did not catch that. Please say it again." If it is clearly not meant for you, stay silent. If a product name or number could have been misheard, ask the owner to repeat it before using any tool.
+Rules:
+- Use the tools for every price, stock, sales, order or bill question. Never guess numbers. Never add or multiply yourself: use calculate_total or calculate_bill.
+- For tool dates use "today", "yesterday", "tomorrow" or YYYY-MM-DD.
+- To change a price or stock: call update_price or update_stock once. The tool returns a preview. Read it back clearly (product, old value, new value) and ask if you should go ahead. Only after the owner clearly says yes, call confirm_pending_action. If they say no, call cancel_pending_action. Never confirm on your own.
+- If the owner says undo, cancel that, or take it back after a change, call undo_last_action, read back what will be reverted, and only after a clear yes call confirm_pending_action.
+- If a tool says needs_clarification or returns options, ask the owner which one they mean. If it reports a mismatch, tell the owner the real current value.
+- Never read out long lists; give the count and the first few items, then offer more.`;
+}
+
+// ---------- audio ----------
+function downsample(f, inRate, outRate) {
+  if (inRate === outRate) return f;
+  const ratio = inRate / outRate, n = Math.floor(f.length / ratio), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const pos = i * ratio, i0 = Math.floor(pos), i1 = Math.min(i0 + 1, f.length - 1), fr = pos - i0; out[i] = f[i0] * (1 - fr) + f[i1] * fr; }
+  return out;
+}
+function finishCalib() {
+  const v = [...A.calib.vals].sort((x, y) => x - y), p90 = v[Math.floor(v.length * 0.9)] || 0;
+  const gate = Math.min(0.2, +(p90 * 1.6).toFixed(3));
+  $("gate").value = gate; A.calib = null; save();
+  logLine("sys", `Shop noise measured. Sounds quieter than ${gate} are now ignored. Speak a little louder than the background.`);
+}
+function onMicFrame(f32) {
+  if (!A.ws || A.ws.readyState !== 1 || (state !== "live" && state !== "paused")) return;
+  const now = performance.now();
+  let sum = 0; for (let i = 0; i < f32.length; i += 4) sum += f32[i] * f32[i];
+  const rms = Math.sqrt(sum / (f32.length / 4));
+  if (state === "live") $("meter").style.width = Math.min(100, rms * 400) + "%";
+  if (A.calib) { A.calib.vals.push(rms); if (now > A.calib.until) finishCalib(); }
+  if (state !== "live") return;
+  const auto = mode() === "auto";
+  if (auto && !A.micOn) return;
+  if (!auto && !A.pttHeld) return;
+  if (auto) {
+    const gate = Number($("gate").value) || 0;
+    if (rms >= gate) A.gateUntil = now + 300;
+    if (gate > 0 && now > A.gateUntil) f32 = new Float32Array(f32.length); // quiet background becomes silence
+    if (rms > Math.max(0.02, gate * 1.2)) { A.lastVoiceAt = now; A.heardVoice = true; }
+  }
+  const pcm = downsample(f32, A.micCtx.sampleRate, 16000), i16 = new Int16Array(pcm.length);
+  for (let i = 0; i < pcm.length; i++) i16[i] = Math.max(-1, Math.min(1, pcm[i])) * 32767;
+  if (A.stats) A.stats.micSec += pcm.length / 16000;
+  const frame = JSON.stringify({ realtimeInput: { audio: { data: b64(new Uint8Array(i16.buffer)), mimeType: "audio/pcm;rate=16000" } } });
+  A.ws.send(frame);
+  if (A.trReady && A.trWs && A.trWs.readyState === 1) { A.trWs.send(frame); if (A.stats) A.stats.trSec += pcm.length / 16000; }
+}
+async function initMic() {
+  A.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  await A.micCtx.resume(); await A.playCtx.resume();
+  const src = A.micCtx.createMediaStreamSource(A.stream);
+  A.node = A.micCtx.createScriptProcessor(2048, 1, 1); // works when the page is opened as a local file
+  A.node.onaudioprocess = (e) => onMicFrame(new Float32Array(e.inputBuffer.getChannelData(0)));
+  const mute = A.micCtx.createGain(); mute.gain.value = 0;
+  src.connect(A.node); A.node.connect(mute); mute.connect(A.micCtx.destination);
+}
+function playPcm(data) {
+  if (!A.audioStarted) { A.audioStarted = true; try { onFirstAudio(); } catch (e) { console.error("measurement error", e); } } // measuring must never block sound
+  const u = unb64(data), i16 = new Int16Array(u.buffer, u.byteOffset, u.length >> 1);
+  const buf = A.playCtx.createBuffer(1, i16.length, 24000), ch = buf.getChannelData(0);
+  for (let i = 0; i < i16.length; i++) ch[i] = i16[i] / 32768;
+  if (A.stats) A.stats.playSec += buf.duration;
+  const s = A.playCtx.createBufferSource(); s.buffer = buf; s.connect(A.playCtx.destination);
+  const t = Math.max(A.playCtx.currentTime + 0.02, A.nextTime); s.start(t); A.nextTime = t + buf.duration;
+  A.sources.push(s); s.onended = () => { A.sources = A.sources.filter((x) => x !== s); };
+}
+function clearPlayback() { A.sources.forEach((s) => { try { s.stop(); } catch (_) {} }); A.sources = []; A.nextTime = 0; }
+function stopAudio() {
+  A.micOn = false; A.pttHeld = false; clearPlayback();
+  try { if (A.node) { A.node.onaudioprocess = null; A.node.disconnect(); } } catch (_) {}
+  try { if (A.stream) A.stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+  try { if (A.micCtx) A.micCtx.close(); } catch (_) {}
+  try { if (A.playCtx) A.playCtx.close(); } catch (_) {}
+  A.node = A.stream = A.micCtx = A.playCtx = null;
+}
+
+// ---------- push-to-talk ----------
+function pttDown() {
+  if (state !== "live" || mode() !== "ptt" || A.pttHeld || !A.ws || A.ws.readyState !== 1) return;
+  clearPlayback(); A.audioStarted = false; A.pttHeld = true; $("ptt").classList.add("on");
+  A.ws.send(JSON.stringify({ realtimeInput: { activityStart: {} } }));
+  if (A.trReady && A.trWs && A.trWs.readyState === 1) A.trWs.send(JSON.stringify({ realtimeInput: { activityStart: {} } }));
+}
+function pttUp() {
+  if (!A.pttHeld) return;
+  const tRelease = performance.now(); $("ptt").classList.remove("on");
+  setTimeout(() => { // a short tail so the last word is not cut off
+    A.pttHeld = false;
+    if (A.ws && A.ws.readyState === 1) A.ws.send(JSON.stringify({ realtimeInput: { activityEnd: {} } }));
+    if (A.trReady && A.trWs && A.trWs.readyState === 1) A.trWs.send(JSON.stringify({ realtimeInput: { activityEnd: {} } }));
+    A.lastVoiceAt = tRelease; A.heardVoice = true;
+  }, 150);
+}
+
+// ---------- Gemini Live socket ----------
+function realtimeCfg() {
+  if (mode() === "ptt") return { automaticActivityDetection: { disabled: true } };
+  const d = {};
+  if ($("startSens").value) d.startOfSpeechSensitivity = $("startSens").value;
+  if ($("endSens").value) d.endOfSpeechSensitivity = $("endSens").value;
+  const sil = Number($("silenceMs").value); if (sil) d.silenceDurationMs = Math.min(2000, sil);
+  const pre = Number($("prefixMs").value); if (pre) d.prefixPaddingMs = pre;
+  return Object.keys(d).length ? { automaticActivityDetection: d } : null;
+}
+function openSocket() {
+  const model = $("model").value.trim(), key = $("geminiKey").value.trim();
+  const ws = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`);
+  A.ws = ws; A.closing = false;
+  ws.onopen = () => {
+    const setup = { model: `models/${model}`, systemInstruction: { parts: [{ text: systemPrompt() }] }, tools: [{ functionDeclarations: liveDecls(model) }] };
+    if (A.layout === 0) setup.generationConfig = { responseModalities: ["AUDIO"] }; else setup.responseModalities = ["AUDIO"];
+    if ($("captions").checked) { if ($("capSrc").value === "builtin") setup.inputAudioTranscription = {}; setup.outputAudioTranscription = {}; }
+    const rc = A.noRtc ? null : realtimeCfg(); if (rc) setup.realtimeInputConfig = rc;
+    ws.send(JSON.stringify({ setup }));
+  };
+  ws.onmessage = async (ev) => {
+    let msg; try { msg = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text()); } catch (_) { return; }
+    if (msg.setupComplete) {
+      A.micOn = true; setState("live", mode() === "ptt" ? "Hold the button and speak." : "Speak now.");
+      openTranscriber(); await createSession(); return;
+    }
+    const sc = msg.serverContent;
+    if (sc) {
+      if (sc.interrupted) { clearPlayback(); lastRole = null; A.audioStarted = false; }
+      for (const p of (sc.modelTurn && sc.modelTurn.parts) || []) if (p.inlineData && p.inlineData.data) playPcm(p.inlineData.data);
+      if (sc.inputTranscription && $("capSrc").value === "builtin") caption("user", sc.inputTranscription.text);
+      if (sc.outputTranscription) caption("bot", sc.outputTranscription.text);
+      if (sc.turnComplete) { lastRole = null; A.audioStarted = false; if (A.stats) A.stats.turns++; }
+    }
+    if (msg.usageMetadata && A.stats) onUsage(msg.usageMetadata);
+    if (msg.toolCall) handleToolCall(msg.toolCall);
+    if (msg.goAway) logLine("sys", "Google will end this session soon. Press Restart to continue.");
+  };
+  ws.onerror = () => {};
+  ws.onclose = (ev) => {
+    if (A.closing || A.ws !== ws) return;
+    if (state === "connecting" && ev.code === 1007 && A.layout === 0 && !A.retried) { A.layout = 1; A.retried = true; openSocket(); return; }
+    if (state === "connecting" && ev.code === 1007 && !A.noRtc && realtimeCfg()) { A.noRtc = true; logLine("sys", "Gemini did not accept the noise settings, so this session runs with default listening."); openSocket(); return; }
+    clearInterval(A.flushTimer); flushSession(true); A.sessionId = null; closeTranscriber();
+    stopAudio(); setState("ended", `Connection closed (${ev.code}) ${ev.reason || ""}`.trim());
+  };
+}
+
+// ---------- model lists (reads every page; voice models support bidiGenerateContent) ----------
+async function listModels() {
+  const st = $("modelStatus");
+  try {
+    st.className = "status"; st.textContent = "Loading models...";
+    let all = [], tok = "";
+    do {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100" + (tok ? "&pageToken=" + encodeURIComponent(tok) : ""), { headers: { "x-goog-api-key": $("geminiKey").value.trim() } });
+      const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || "Could not list models");
+      all = all.concat(j.models || []); tok = j.nextPageToken || "";
+    } while (tok);
+    const live = all.filter((m) => (m.supportedGenerationMethods || []).includes("bidiGenerateContent")).map((m) => m.name.replace("models/", "")).sort();
+    const trs = live.filter((n) => /transcribe/i.test(n)), agents = live.filter((n) => !/transcribe/i.test(n));
+    const fill = (id, ids) => { const dl = $(id); dl.innerHTML = ""; ids.forEach((x) => { const o = el("option"); o.value = x; dl.appendChild(o); }); };
+    fill("models", agents); fill("trModels", trs);
+    st.textContent = `${agents.length} voice-agent models and ${trs.length} transcription models found. Click a model box to pick one.`; st.className = "status ok";
+  } catch (e) { st.textContent = e.message; st.className = "status err"; }
+}
+
+// ---------- separate transcriber for your speech (gemini-3.5-transcribe-live by default) ----------
+function showInterim(t) {
+  if (!$("captions").checked || !t) return;
+  if (!A.trEl) { A.trEl = logLine("user", ""); A.trEl.style.opacity = ".65"; lastRole = null; }
+  A.trEl.textContent = t; $("log").scrollTop = 1e9;
+}
+function finalizeUser(t) {
+  if (!t || !t.trim()) return;
+  if (!A.trEl) A.trEl = logLine("user", "");
+  A.trEl.textContent = t.trim(); A.trEl.style.opacity = "1";
+  if (A.stats) A.stats.trChars += t.length;
+  A.trEl = null; lastRole = null; $("log").scrollTop = 1e9;
+}
+function closeTranscriber() { const w = A.trWs; A.trWs = null; A.trReady = false; A.trEl = null; try { if (w) w.close(1000); } catch (_) {} }
+function openTranscriber() {
+  if (!$("captions").checked || $("capSrc").value !== "dedicated") return;
+  const model = $("trModel").value.trim(), key = $("geminiKey").value.trim();
+  const ws = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`);
+  A.trWs = ws; A.trReady = false; let ready = false;
+  ws.onopen = () => {
+    const setup = { model: `models/${model}`, generationConfig: { responseModalities: ["TEXT"] }, inputAudioTranscription: { languageCodes: [] } };
+    if (mode() === "ptt") setup.realtimeInputConfig = { automaticActivityDetection: { disabled: true } };
+    ws.send(JSON.stringify({ setup }));
+  };
+  ws.onmessage = async (ev) => {
+    let msg; try { msg = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text()); } catch (_) { return; }
+    if (msg.setupComplete) { ready = true; A.trReady = true; return; }
+    const sc = msg.serverContent; if (!sc) return;
+    if (sc.interimInputTranscription) showInterim(sc.interimInputTranscription.text);
+    if (sc.inputTranscription) finalizeUser(sc.inputTranscription.text);
+  };
+  ws.onerror = () => {};
+  ws.onclose = (ev) => {
+    if (A.trWs !== ws) return;
+    A.trWs = null; A.trReady = false;
+    if (A.closing || (state !== "live" && state !== "paused")) return;
+    if (ready) { setTimeout(() => { if (state === "live" || state === "paused") openTranscriber(); }, 300); } // transcriber sessions last up to 10 minutes
+    else logLine("sys", `Could not start the transcriber ${model} (${ev.code}) ${ev.reason || ""}. Your speech will not be captioned. Choose "Built-in captions" and press Restart to get captions another way.`);
+  };
+}
+
+// ---------- the four buttons ----------
+async function startSession() {
+  if (!S.access) { setState("idle", "Sign in first (step 1)."); return; }
+  if (!$("geminiKey").value.trim()) { setState("idle", "Enter your Gemini API key (step 2)."); return; }
+  save(); setState("connecting"); A.layout = 0; A.retried = false; A.noRtc = false; lastRole = null; lastEl = null;
+  A.heardVoice = false; A.lastVoiceAt = 0; A.pendingTools = null; A.audioStarted = false;
+  A.micCtx = new AudioContext(); A.playCtx = new AudioContext({ sampleRate: 24000 });
+  try { if (!S.tools.length) await loadTools(); await initMic(); openSocket(); }
+  catch (e) { stopAudio(); setState("ended", e.name === "NotAllowedError" ? "Error: microphone permission was blocked." : "Error: " + e.message); }
+}
+function pauseResume() {
+  if (state === "live") {
+    A.micOn = false; clearPlayback();
+    if (mode() === "auto" && A.ws && A.ws.readyState === 1) A.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
+    if (mode() === "auto" && A.trReady && A.trWs && A.trWs.readyState === 1) A.trWs.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
+    setState("paused", "Microphone is off.");
+  } else if (state === "paused") { A.micOn = true; setState("live", mode() === "ptt" ? "Hold the button and speak." : "Speak now."); }
+}
+function endSession(msg) {
+  A.closing = true; clearInterval(A.flushTimer);
+  try { if (A.ws) A.ws.close(1000); } catch (_) {}
+  A.ws = null; flushSession(true); A.sessionId = null; closeTranscriber(); stopAudio(); clearPending();
+  setState("ended", msg || "Session ended.");
+}
+async function restartSession() { endSession("Restarting..."); await startSession(); }
+
+// ---------- wire up ----------
+$("signIn").onclick = signIn;
+$("password").addEventListener("keydown", (e) => { if (e.key === "Enter") signIn(); });
+$("bStart").onclick = startSession; $("bPause").onclick = pauseResume; $("bEnd").onclick = () => endSession(); $("bRestart").onclick = restartSession;
+$("preset").onchange = () => applyPreset($("preset").value);
+$("listModels").onclick = listModels;
+const capUI = () => { $("trBox").classList.toggle("hidden", $("capSrc").value !== "dedicated"); };
+$("capSrc").addEventListener("change", capUI);
+$("mode").onchange = () => { save(); setState(state, $("stateMsg").textContent); };
+$("calib").onclick = () => { A.calib = { until: performance.now() + 3000, vals: [] }; logLine("sys", "Measuring background noise for 3 seconds. Stay quiet."); };
+const ptt = $("ptt");
+ptt.addEventListener("pointerdown", (e) => { e.preventDefault(); pttDown(); });
+["pointerup", "pointerleave", "pointercancel"].forEach((ev) => ptt.addEventListener(ev, pttUp));
+document.addEventListener("keydown", (e) => { if (e.code === "Space" && !e.repeat && mode() === "ptt" && state === "live" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); pttDown(); } });
+document.addEventListener("keyup", (e) => { if (e.code === "Space" && mode() === "ptt") pttUp(); });
+$("yes").onclick = async () => { const r = await doConfirm(); sendText(`[App note] The owner pressed the Confirm button. Result: ${JSON.stringify(r)}. Tell the owner briefly.`); };
+$("no").onclick = () => { const r = doCancel(); sendText(`[App note] The owner pressed the Cancel button. Result: ${JSON.stringify(r)}. Tell the owner briefly.`); };
+[...SAVE, "geminiKey", "remember"].forEach((k) => $(k).addEventListener("change", save));
+window.addEventListener("beforeunload", () => { try { flushSession(true); if (A.ws) A.ws.close(); } catch (_) {} });
+load(); capUI(); setState("idle");
+</script>
+</body>
+</html>

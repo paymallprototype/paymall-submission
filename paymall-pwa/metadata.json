@@ -1,0 +1,6 @@
+{
+  "name": "PayMall",
+  "description": "Offline-first grocery PWA for scan-and-go in-store shopping, express delivery, and dynamic admin catalog management.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

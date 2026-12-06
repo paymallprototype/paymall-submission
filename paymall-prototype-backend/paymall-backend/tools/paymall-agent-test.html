@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayMall agent test tool</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--text:#1d1d1b;--muted:#6b6b66;--border:#dcdcd6;--accent:#1a6b4a;--accent-text:#fff;--bad:#b3261e;--soft:#eef3ef}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#212120;--text:#ececea;--muted:#9a9a94;--border:#3a3a37;--accent:#4cae86;--accent-text:#0d0d0c;--bad:#f2766d;--soft:#2a3330}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 14px}
+h2{font-size:15px;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+button{padding:9px 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 140px}
+.row>button{flex:0 0 auto}
+.seg{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;background:var(--card)}
+.seg button.on{background:var(--accent);color:var(--accent-text)}
+.status{font-size:13px;margin-top:8px;color:var(--muted)}
+.status.ok{color:var(--accent)}.status.err{color:var(--bad)}
+#chat{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 8px}
+.msg{max-width:88%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:var(--accent);color:var(--accent-text)}
+.msg.bot{align-self:flex-start;background:var(--soft)}
+.msg.err{align-self:flex-start;background:transparent;border:1px solid var(--bad);color:var(--bad)}
+details.act{align-self:flex-start;font-size:12px;color:var(--muted);max-width:95%}
+details.act pre{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.confirm{border:1px solid var(--accent);border-radius:10px;padding:10px;margin:6px 0;background:var(--soft)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{font-size:12px;padding:5px 9px;border-radius:99px;color:var(--muted)}
+pre.out{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;overflow:auto;max-height:320px;font-size:12px;white-space:pre-wrap;word-break:break-word}
+.note{font-size:12px;color:var(--muted)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>PayMall agent test tool</h1>
+
+<section>
+  <h2>1. Connect and sign in</h2>
+  <label>Supabase project URL (Project Settings → API)</label>
+  <input id="sbUrl" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off">
+  <label>Supabase anon / publishable key</label>
+  <input id="sbAnon" placeholder="eyJ... or sb_publishable_..." autocomplete="off">
+  <div class="row">
+    <div><label>Email</label><input id="email" type="email" autocomplete="username"></div>
+    <div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+    <button id="signIn" class="primary" style="align-self:flex-end">Sign in</button>
+  </div>
+  <div id="authStatus" class="status">Not signed in.</div>
+</section>
+
+<section>
+  <h2>2. AI provider</h2>
+  <div class="seg" id="provSeg">
+    <button data-p="groq" class="on">Groq</button>
+    <button data-p="gemini">Gemini</button>
+  </div>
+  <div id="groqBox">
+    <label>Groq API key</label>
+    <input id="groqKey" type="password" placeholder="gsk_..." autocomplete="off">
+    <label>Groq model</label>
+    <div class="row"><input id="groqModel" list="groqModels" value="llama-3.3-70b-versatile"><button id="groqList">List models</button></div>
+    <datalist id="groqModels"></datalist>
+  </div>
+  <div id="geminiBox" class="hidden">
+    <label>Gemini API key</label>
+    <input id="geminiKey" type="password" placeholder="AIza..." autocomplete="off">
+    <label>Gemini model</label>
+    <div class="row"><input id="geminiModel" list="geminiModels" value="gemini-3-flash-preview"><button id="geminiList">List models</button></div>
+    <datalist id="geminiModels"></datalist>
+  </div>
+  <label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input id="remember" type="checkbox" style="width:auto"> Remember API keys on this computer (leave off on a shared computer)</label>
+  <div id="provStatus" class="status"></div>
+</section>
+
+<section>
+  <h2>3. Chat with the agent (<span id="provName">Groq</span>)</h2>
+  <div id="chat"></div>
+  <div id="pending" class="confirm hidden">
+    <div id="pendingText" style="margin-bottom:8px"></div>
+    <div class="row"><button id="yes" class="primary">Confirm</button><button id="no">Cancel</button></div>
+  </div>
+  <div class="row">
+    <input id="msg" placeholder="Type a request, e.g. What is the price of Maggi?" autocomplete="off" style="flex:1 1 220px">
+    <button id="send" class="primary">Send</button>
+    <button id="clear">Clear</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<section>
+  <h2>4. Try a tool directly (no AI)</h2>
+  <label>Tool</label>
+  <select id="toolSel"></select>
+  <label>Arguments (JSON)</label>
+  <textarea id="toolArgs" rows="5">{}</textarea>
+  <div class="row" style="margin-top:8px"><button id="runTool" class="primary">Run tool</button></div>
+  <div id="toolConfirm" class="hidden" style="margin-top:8px"></div>
+  <pre id="toolOut" class="out" style="margin-top:8px">Result appears here.</pre>
+</section>
+<p class="note">This page runs only in your browser. Keys you type are sent only to Supabase, Groq or Gemini. Do not put this file on a public website.</p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const S = { access: "", refresh: "", tools: [], history: [], pending: null, busy: false, provider: "groq" };
+
+const EXAMPLES = {
+  find_products: { query: "maggi" },
+  list_low_stock: {},
+  get_sales_summary: { from: "today" },
+  list_orders: { status: "pending", from: "tomorrow", date_type: "pickup" },
+  get_customer_bill: { customer_name: "Ramesh" },
+  calculate_total: { numbers: [100, 36, 63, 44, 22, 539] },
+  calculate_bill: { items: [{ product: "Sugar", quantity: 1, unit: "kg" }, { product: "Fortune Mustard Oil", quantity: 0.5, unit: "ltr" }, { product: "Rs 15 Maggi", quantity: 2, unit: "packets" }] },
+  update_price: { product: "Maggi", old_price: 14, new_price: 15 },
+  update_stock: { items: [{ product: "Pepsi", add_quantity: 20 }, { product: "Coca Cola", add_quantity: 10 }, { product: "Maaza", add_quantity: 40 }] },
+};
+const PROMPTS = [
+  "What is the current price of Maggi?", "Tell me the current prices of all products",
+  "Update the price of Maggi from 14 to 15", "Update the stock of Maggi from 10 to 40",
+  "Increase the stock of Pepsi by 20, Coca Cola by 10, Maaza by 40", "Tell me the current stock of Rs 15 Maggi",
+  "Which products have low stock and how much?", "What is today's revenue and profit?",
+  "Any pending orders for tomorrow?", "How much does Ramesh have to pay?",
+  "Add 100, 36, 63, 44, 22, 539", "Final price for 1 Kg Sugar, 0.5 Ltr Fortune Mustard Oil, 2 Rs 15 Maggi packets",
+];
+
+// ---------- saved settings ----------
+const SAVE = ["sbUrl", "sbAnon", "email", "groqModel", "geminiModel"];
+const KEYS = ["groqKey", "geminiKey"];
+function load() {
+  try {
+    SAVE.forEach((k) => { const v = localStorage.getItem("pm_" + k); if (v) $(k).value = v; });
+    if (localStorage.getItem("pm_remember") === "1") { $("remember").checked = true; KEYS.forEach((k) => { const v = localStorage.getItem("pm_" + k); if (v) $(k).value = v; }); }
+    const p = localStorage.getItem("pm_provider"); if (p) setProvider(p);
+  } catch (_) {}
+}
+function save() {
+  try {
+    SAVE.forEach((k) => localStorage.setItem("pm_" + k, $(k).value));
+    localStorage.setItem("pm_provider", S.provider);
+    localStorage.setItem("pm_remember", $("remember").checked ? "1" : "0");
+    KEYS.forEach((k) => $("remember").checked ? localStorage.setItem("pm_" + k, $(k).value) : localStorage.removeItem("pm_" + k));
+  } catch (_) {}
+}
+
+// ---------- small helpers ----------
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function setStatus(id, text, kind) { const e = $(id); e.textContent = text; e.className = "status " + (kind || ""); }
+const fnUrl = () => $("sbUrl").value.trim().replace(/\/$/, "") + "/functions/v1/agent-tools";
+const baseUrl = () => $("sbUrl").value.trim().replace(/\/$/, "");
+function addMsg(kind, text) { const m = el("div", "msg " + kind, text); $("chat").appendChild(m); $("chat").scrollTop = 1e9; return m; }
+function addAct(name, args, res) {
+  const d = el("details", "act"); d.appendChild(el("summary", null, "Tool: " + name + (res && res.ok === false ? " (error)" : "")));
+  d.appendChild(el("pre", null, "args: " + JSON.stringify(args, null, 1) + "\nresult: " + JSON.stringify(res, null, 1)));
+  $("chat").appendChild(d); $("chat").scrollTop = 1e9;
+}
+
+// ---------- Supabase auth + tool calls ----------
+async function authRequest(grant, body) {
+  const r = await fetch(`${baseUrl()}/auth/v1/token?grant_type=${grant}`, {
+    method: "POST", headers: { apikey: $("sbAnon").value.trim(), "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "Sign-in failed");
+  S.access = j.access_token; S.refresh = j.refresh_token;
+}
+async function signIn() {
+  try {
+    setStatus("authStatus", "Signing in...");
+    await authRequest("password", { email: $("email").value.trim(), password: $("password").value });
+    save();
+    await loadTools();
+    setStatus("authStatus", `Signed in as ${$("email").value.trim()}. ${S.tools.length} tools loaded.`, "ok");
+  } catch (e) { S.access = ""; setStatus("authStatus", e.message, "err"); }
+}
+async function callTool(tool, args, token) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = await fetch(fnUrl(), {
+      method: "POST",
+      headers: { Authorization: "Bearer " + S.access, apikey: $("sbAnon").value.trim(), "Content-Type": "application/json" },
+      body: JSON.stringify({ tool, args, confirmation_token: token }),
+    });
+    if (r.status === 401 && attempt === 0 && S.refresh) { try { await authRequest("refresh_token", { refresh_token: S.refresh }); continue; } catch (_) {} }
+    const t = await r.text();
+    try { return JSON.parse(t); } catch (_) { return { ok: false, error: t }; }
+  }
+}
+async function loadTools() {
+  const r = await fetch(fnUrl(), { headers: { Authorization: "Bearer " + S.access, apikey: $("sbAnon").value.trim() } });
+  if (!r.ok) throw new Error("Signed in, but could not load tools (" + r.status + "). Is the agent-tools function deployed?");
+  S.tools = (await r.json()).tools;
+  $("toolSel").innerHTML = "";
+  S.tools.forEach((t) => { const o = el("option", null, t.name); o.value = t.name; $("toolSel").appendChild(o); });
+  fillExample();
+}
+function fillExample() { $("toolArgs").value = JSON.stringify(EXAMPLES[$("toolSel").value] || {}, null, 2); }
+
+// ---------- agent ----------
+function systemPrompt() {
+  const now = new Date(Date.now() + 5.5 * 3600e3);
+  const date = now.toISOString().slice(0, 10);
+  const day = new Date().toLocaleDateString("en-IN", { weekday: "long", timeZone: "Asia/Kolkata" });
+  return `You are the PayMall assistant for the owner of a small grocery (kirana) store in India. Today is ${day}, ${date} (India time).
+Rules:
+- Use the tools for every price, stock, sales, order or bill question. Never guess numbers. Never add or multiply yourself: use calculate_total or calculate_bill.
+- For tool dates use "today", "yesterday", "tomorrow" or YYYY-MM-DD.
+- To change a price or stock, call update_price or update_stock once with the details. The app asks the owner to confirm, so do not ask for confirmation yourself and never pass confirmation_token.
+- If a tool says needs_clarification or returns options, ask the owner which one they mean. If it reports a mismatch, tell the owner the real current value.
+- Keep replies short and simple, in the language the owner uses (English or Hindi). Amounts are in rupees (₹).`;
+}
+// runs one tool for the model; returns {result} or {pending}
+async function execTool(name, args) {
+  delete args.confirmation_token;
+  const res = await callTool(name, args);
+  addAct(name, args, res);
+  if (res.ok && res.result && res.result.needs_confirmation) {
+    return { pending: { tool: name, args, token: res.result.confirmation_token, preview: res.result.preview } };
+  }
+  return { result: res.ok ? res.result : { error: res.error } };
+}
+async function runGroq(sys, userText) {
+  const key = $("groqKey").value.trim(), model = $("groqModel").value.trim();
+  if (!key) throw new Error("Enter your Groq API key.");
+  const msgs = [{ role: "system", content: sys }, ...S.history.map((h) => ({ role: h.role, content: h.text })), { role: "user", content: userText }];
+  const tools = S.tools.map((d) => ({ type: "function", function: d }));
+  for (let round = 0; round < 6; round++) {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ model, messages: msgs, tools, tool_choice: "auto", temperature: 0.1 }),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error((j.error && j.error.message) || JSON.stringify(j));
+    const m = j.choices[0].message;
+    msgs.push({ role: "assistant", content: m.content || null, tool_calls: m.tool_calls });
+    if (!m.tool_calls || !m.tool_calls.length) return { text: m.content || "" };
+    for (const tc of m.tool_calls) {
+      let args = {}; try { args = JSON.parse(tc.function.arguments || "{}"); } catch (_) {}
+      const out = await execTool(tc.function.name, args);
+      if (out.pending) return { pending: out.pending };
+      msgs.push({ role: "tool", tool_call_id: tc.id, content: JSON.stringify(out.result) });
+    }
+  }
+  return { text: "(Stopped: too many tool steps.)" };
+}
+function geminiDecl(d) {
+  const c = JSON.parse(JSON.stringify(d));
+  if (!c.parameters || !Object.keys(c.parameters.properties || {}).length) delete c.parameters; // Gemini rejects empty objects
+  return c;
+}
+async function runGemini(sys, userText) {
+  const key = $("geminiKey").value.trim(), model = $("geminiModel").value.trim();
+  if (!key) throw new Error("Enter your Gemini API key.");
+  const contents = [...S.history.map((h) => ({ role: h.role === "assistant" ? "model" : "user", parts: [{ text: h.text }] })), { role: "user", parts: [{ text: userText }] }];
+  const decls = S.tools.map(geminiDecl);
+  for (let round = 0; round < 6; round++) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents, tools: [{ functionDeclarations: decls }], generationConfig: { temperature: 0.1 } }),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error((j.error && j.error.message) || JSON.stringify(j));
+    const c = j.candidates && j.candidates[0] && j.candidates[0].content;
+    if (!c) throw new Error("Gemini returned no answer: " + JSON.stringify(j.promptFeedback || (j.candidates && j.candidates[0] && j.candidates[0].finishReason) || j));
+    contents.push(c); // keep the model turn exactly as received (Gemini 3 needs its thought signatures back)
+    const calls = (c.parts || []).filter((p) => p.functionCall);
+    if (!calls.length) return { text: (c.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join("") };
+    const resp = [];
+    for (const p of calls) {
+      const fc = p.functionCall;
+      const out = await execTool(fc.name, fc.args || {});
+      if (out.pending) return { pending: out.pending };
+      resp.push({ functionResponse: { ...(fc.id ? { id: fc.id } : {}), name: fc.name, response: { result: out.result } } });
+    }
+    contents.push({ role: "user", parts: resp });
+  }
+  return { text: "(Stopped: too many tool steps.)" };
+}
+
+function remember(role, text) { S.history.push({ role, text }); if (S.history.length > 20) S.history.splice(0, S.history.length - 20); }
+function showPending(p) {
+  S.pending = p; $("pendingText").textContent = p.preview; $("pending").classList.remove("hidden");
+  addMsg("bot", p.preview + "\n(waiting for your confirmation)");
+}
+function clearPending() { S.pending = null; $("pending").classList.add("hidden"); }
+async function confirmPending(ok) {
+  const p = S.pending; if (!p) return; clearPending();
+  if (!ok) { addMsg("bot", "Cancelled. Nothing was changed."); remember("assistant", "Cancelled the change."); return; }
+  const res = await callTool(p.tool, p.args, p.token);
+  addAct(p.tool + " (confirmed)", p.args, res);
+  let text;
+  if (!res.ok) text = "Error: " + res.error;
+  else if (res.result.done) text = "Done. " + (res.result.message || (res.result.updated ? res.result.updated.map((u) => `${u.name}: ${u.stock}`).join(", ") : ""));
+  else text = JSON.stringify(res.result);
+  addMsg(res.ok ? "bot" : "err", text); remember("assistant", text);
+}
+async function send(text) {
+  if (S.busy || !text.trim()) return;
+  if (!S.access) { addMsg("err", "Sign in first (step 1)."); return; }
+  addMsg("user", text); $("msg").value = "";
+  if (S.pending) {
+    if (/^\s*(yes|y|ok|okay|confirm|sure|haan|han|ha|kar do)\b/i.test(text)) { await confirmPending(true); return; }
+    if (/^\s*(no|n|cancel|stop|nahi|nahin|mat)\b/i.test(text)) { await confirmPending(false); return; }
+    clearPending(); // a new request replaces the unconfirmed change
+  }
+  S.busy = true; $("send").disabled = true;
+  const wait = addMsg("bot", "...");
+  try {
+    const out = S.provider === "groq" ? await runGroq(systemPrompt(), text) : await runGemini(systemPrompt(), text);
+    wait.remove();
+    remember("user", text);
+    if (out.pending) { remember("assistant", "Waiting for owner to confirm: " + out.pending.preview); showPending(out.pending); }
+    else { addMsg("bot", out.text || "(no reply)"); remember("assistant", out.text || ""); }
+  } catch (e) { wait.remove(); addMsg("err", e.message); }
+  S.busy = false; $("send").disabled = false;
+}
+
+// ---------- provider switch + model lists ----------
+function setProvider(p) {
+  S.provider = p;
+  document.querySelectorAll("#provSeg button").forEach((b) => b.classList.toggle("on", b.dataset.p === p));
+  $("groqBox").classList.toggle("hidden", p !== "groq");
+  $("geminiBox").classList.toggle("hidden", p !== "gemini");
+  $("provName").textContent = p === "groq" ? "Groq" : "Gemini";
+}
+async function listModels(p) {
+  try {
+    setStatus("provStatus", "Loading models...");
+    let ids;
+    if (p === "groq") {
+      const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: "Bearer " + $("groqKey").value.trim() } });
+      const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || "Could not list models");
+      ids = j.data.map((m) => m.id);
+    } else {
+      let all = [], tok = "";
+      do {
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100" + (tok ? "&pageToken=" + encodeURIComponent(tok) : ""), { headers: { "x-goog-api-key": $("geminiKey").value.trim() } });
+        const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || "Could not list models");
+        all = all.concat(j.models || []); tok = j.nextPageToken || "";
+      } while (tok);
+      ids = all.filter((m) => (m.supportedGenerationMethods || []).includes("generateContent")).map((m) => m.name.replace("models/", ""));
+    }
+    const dl = $(p === "groq" ? "groqModels" : "geminiModels"); dl.innerHTML = "";
+    ids.sort().forEach((id) => { const o = el("option"); o.value = id; dl.appendChild(o); });
+    setStatus("provStatus", `${ids.length} models loaded. Click the model box and pick one.`, "ok");
+  } catch (e) { setStatus("provStatus", e.message, "err"); }
+}
+
+// ---------- tool tester ----------
+async function runTester(token) {
+  const name = $("toolSel").value; let args;
+  try { args = JSON.parse($("toolArgs").value || "{}"); } catch (_) { $("toolOut").textContent = "The arguments are not valid JSON."; return; }
+  if (!S.access) { $("toolOut").textContent = "Sign in first (step 1)."; return; }
+  $("toolOut").textContent = "Running...";
+  const res = await callTool(name, args, token);
+  $("toolOut").textContent = JSON.stringify(res, null, 2);
+  const box = $("toolConfirm"); box.innerHTML = ""; box.classList.add("hidden");
+  if (res.ok && res.result && res.result.needs_confirmation) {
+    const b = el("button", "primary", "Confirm: " + res.result.preview);
+    b.onclick = () => runTester(res.result.confirmation_token);
+    box.appendChild(b); box.classList.remove("hidden");
+  }
+}
+
+// ---------- wire up ----------
+$("signIn").onclick = signIn;
+$("password").addEventListener("keydown", (e) => { if (e.key === "Enter") signIn(); });
+document.querySelectorAll("#provSeg button").forEach((b) => b.onclick = () => { setProvider(b.dataset.p); save(); });
+$("groqList").onclick = () => listModels("groq");
+$("geminiList").onclick = () => listModels("gemini");
+$("send").onclick = () => send($("msg").value);
+$("msg").addEventListener("keydown", (e) => { if (e.key === "Enter") send($("msg").value); });
+$("clear").onclick = () => { $("chat").innerHTML = ""; S.history = []; clearPending(); };
+$("yes").onclick = () => confirmPending(true);
+$("no").onclick = () => confirmPending(false);
+$("toolSel").onchange = fillExample;
+$("runTool").onclick = () => runTester();
+[...SAVE, ...KEYS, "remember"].forEach((k) => $(k).addEventListener("change", save));
+PROMPTS.forEach((p) => { const b = el("button", null, p); b.onclick = () => { $("msg").value = p; $("msg").focus(); }; $("chips").appendChild(b); });
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E0F2FE"/><stop offset="1" stop-color="#BAE6FD"/></linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#g2)"/>
+  <circle cx="325" cy="55" r="72" fill="#7DD3FC" opacity="0.45"/>
+  <g transform="translate(225,44)">
+    <ellipse cx="82" cy="140" rx="68" ry="12" fill="#0C4A6E" opacity="0.15"/>
+    <!-- Delivery scooter silhouette / box -->
+    <rect x="28" y="48" width="76" height="54" rx="14" fill="#0284C7"/>
+    <path d="M42 48 v-10 a24 24 0 0 1 48 0 v10" fill="none" stroke="#0369A1" stroke-width="7" stroke-linecap="round"/>
+    <rect x="44" y="64" width="44" height="22" rx="6" fill="#FFFFFF" opacity="0.9"/>
+    <text x="66" y="79" font-family="sans-serif" font-size="10" font-weight="800" fill="#0284C7" text-anchor="middle">20 MIN</text>
+    <circle cx="112" cy="96" r="24" fill="#22C55E"/>
+    <path d="M102 96 l7 7 l14 -14" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

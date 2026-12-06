@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cart (Online / Takeaway) — PayMall</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'teal-soft': '#72B6A7',
+        'teal-tint': '#E6F4F0',
+        'discount-gold': '#FFE089',
+        'on-discount-gold': '#141918',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'info': '#0F5257',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#DCFCE7',
+        'light-on-primary': '#042014',
+        'light-primary-container': '#CAEAD6',
+        'light-on-primary-container': '#042014',
+        'light-secondary': '#141918',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EDF2EF',
+        'light-on-secondary-container': '#181D1C',
+        'light-tertiary': '#FFE089',
+        'light-on-tertiary': '#241A00',
+        'light-tertiary-container': '#FFEFCC',
+        'light-on-tertiary-container': '#241A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#EFFCF8',
+        'light-on-background': '#121E1C',
+        'light-surface': '#EFFCF8',
+        'light-surface-dim': '#CFDDD9',
+        'light-surface-bright': '#EFFCF8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E9F7F3',
+        'light-surface-container': '#E3F1ED',
+        'light-surface-container-high': '#DDEBE7',
+        'light-surface-container-highest': '#D8E5E1',
+        'light-on-surface': '#121E1C',
+        'light-surface-variant': '#DAE5E1',
+        'light-on-surface-variant': '#3F4946',
+        'light-outline': '#6F7976',
+        'light-outline-variant': '#BEC9C5',
+        'light-inverse-surface': '#273330',
+        'light-inverse-on-surface': '#E6F4F0',
+        'light-inverse-primary': '#8BD4C4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'scan-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'scan-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'scan-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400..800&amp;family=Instrument+Sans:wght@400..700&amp;family=Spline+Sans+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-info-container text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-info-container flex flex-col justify-between pb-32" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Bar -->
+    <header class="px-4 pt-5 pb-3 flex items-center justify-between">
+      <a href="../home-online/HomePageOnline.html" aria-label="Back to Home" class="w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-secondary shadow-sm">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-headline text-headline-md text-light-secondary">My Cart (Online)</h1>
+      <button type="button" aria-label="Saved items" class="w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-secondary shadow-sm">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark_border</span>
+      </button>
+    </header>
+
+    <!-- Empty Cart State -->
+    <main class="px-6 flex-1 flex flex-col items-center justify-center text-center gap-4">
+      <div class="w-56 h-56 rounded-full overflow-hidden flex items-center justify-center bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrB4ENAURZJOD7icEr18II3soTCPnBvr1OSRx-S7V7iRgS-HhyUX44C3qgQscxPnXkeYsfTmg8XvF0h5GTUsWRNv16EVjyZTn3NI5XkXVCn2lTxkVkMI-3sASYF6GNaaj9cp3Q3CCW3brzKOvHJ0pqOm-eNFq6leE5AGNYwvAprlvCpKmBchFSzFCyFWozT03pD4gy1Z5UgXDDyVqCXIrlJNVT5CzrSNSYkPEApplxX3ri0qyug_Iscn35w" alt="Empty shopping cart illustration" class="w-full h-full object-cover">
+      </div>
+
+      <div class="flex flex-col gap-1.5 max-w-xs">
+        <h2 class="font-headline text-headline-lg text-light-secondary">Your online cart is empty</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+          Browse QuickBasket, Urban Pantry, or Metro Hyper to add items for delivery or takeaway.
+        </p>
+      </div>
+
+      <a href="../mart-online/MartPageOnline.html" class="mt-2 inline-flex items-center justify-center rounded-full bg-on-info-container text-on-info px-8 py-3.5 font-label text-label-lg shadow-sm hover:opacity-95 transition-opacity">
+        Browse Online Marts
+      </a>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Main navigation" class="fixed bottom-9 left-0 right-0 max-w-[430px] mx-auto bg-light-surface-container-lowest border-t border-light-outline-variant px-2 py-2 z-40">
+      <div class="grid grid-cols-5 items-center">
+        <a href="../home-online/HomePageOnline.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-secondary">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../orders-online/OrdersPageOnline.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-secondary">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">receipt_long</span>
+          <span class="font-label text-label-sm">Orders</span>
+        </a>
+        <a href="../offers-online/OffersPageOnline.html" aria-label="Offers and Deals" class="flex flex-col items-center justify-center -mt-6">
+          <span class="w-14 h-14 rounded-full bg-info-container text-on-info-container border-4 border-light-surface-container-lowest shadow-md flex items-center justify-center">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">local_offer</span>
+          </span>
+          <span class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Offers</span>
+        </a>
+        <a href="../cart-online-empty/CartEmptyPageOnline.html" class="flex flex-col items-center justify-center gap-0.5 text-on-info-container">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shopping_cart</span>
+          <span class="font-label text-label-sm font-bold">Cart</span>
+        </a>
+        <a href="../accounts-online/AccountsPageOnline.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-secondary">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+          <span class="font-label text-label-sm">Accounts</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Android System Navigation Bar (Back, Home, Overview) -->
+    <div aria-label="Android system navigation" class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto h-9 bg-light-surface-container-lowest border-t border-light-outline-variant/60 flex items-center justify-around px-8 z-50 text-light-on-surface-variant">
+      <button type="button" aria-label="Back" class="p-1.5 rounded-full hover:bg-light-surface-container-low flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 4.5L6.5 12l11 7.5V4.5z"></path></svg>
+      </button>
+      <button type="button" aria-label="Home" class="p-1.5 rounded-full hover:bg-light-surface-container-low flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="7.5"></circle></svg>
+      </button>
+      <button type="button" aria-label="Overview" class="p-1.5 rounded-full hover:bg-light-surface-container-low flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"></rect></svg>
+      </button>
+    </div>
+
+  </div>
+
+
+</body></html>

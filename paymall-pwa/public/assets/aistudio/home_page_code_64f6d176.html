@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Page — PayMall</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'teal-soft': '#72B6A7',
+        'teal-tint': '#E6F4F0',
+        'discount-gold': '#FFE089',
+        'on-discount-gold': '#141918',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'info': '#0F5257',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#DCFCE7',
+        'light-on-primary': '#042014',
+        'light-primary-container': '#CAEAD6',
+        'light-on-primary-container': '#042014',
+        'light-secondary': '#141918',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EDF2EF',
+        'light-on-secondary-container': '#181D1C',
+        'light-tertiary': '#FFE089',
+        'light-on-tertiary': '#241A00',
+        'light-tertiary-container': '#FFEFCC',
+        'light-on-tertiary-container': '#241A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#EFFCF8',
+        'light-on-background': '#121E1C',
+        'light-surface': '#EFFCF8',
+        'light-surface-dim': '#CFDDD9',
+        'light-surface-bright': '#EFFCF8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E9F7F3',
+        'light-surface-container': '#E3F1ED',
+        'light-surface-container-high': '#DDEBE7',
+        'light-surface-container-highest': '#D8E5E1',
+        'light-on-surface': '#121E1C',
+        'light-surface-variant': '#DAE5E1',
+        'light-on-surface-variant': '#3F4946',
+        'light-outline': '#6F7976',
+        'light-outline-variant': '#BEC9C5',
+        'light-inverse-surface': '#273330',
+        'light-inverse-on-surface': '#E6F4F0',
+        'light-inverse-primary': '#8BD4C4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'scan-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'scan-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'scan-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400..800&amp;family=Instrument+Sans:wght@400..700&amp;family=Spline+Sans+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-light-surface flex flex-col pb-32" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="px-4 pt-5 pb-3 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h1 class="font-display text-display-lg-mobile text-light-secondary tracking-tight">PayMall</h1>
+        <div class="flex items-center gap-2">
+          <a href="../orders/OrdersPage.html" aria-label="Notifications" class="relative w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-secondary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-discount-gold ring-2 ring-light-surface-container-lowest"></span>
+          </a>
+          <a href="../accounts/AccountsPage.html" aria-label="Account profile" class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Location Selector -->
+      <button type="button" class="inline-flex items-center gap-1.5 text-left w-fit">
+        <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">location_on</span>
+        <span class="font-body text-body-md text-light-on-surface font-medium">Green Glen Layout, Bangalore</span>
+        <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">keyboard_arrow_down</span>
+      </button>
+
+      <!-- Mode Segmented Toggle -->
+      <div class="grid grid-cols-2 p-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+        <button type="button" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+          <span class="font-label text-label-lg">In-store</span>
+        </button>
+        <button type="button" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="font-label text-label-lg">Online / Takeaway</span>
+        </button>
+      </div>
+
+      <!-- Search or Barcode Input -->
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-4 pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" placeholder="Scan or enter barcode..." aria-label="Scan or enter barcode" class="w-full rounded-full bg-light-surface-container-lowest border border-light-outline-variant pl-11 pr-12 py-3 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-2 focus:ring-light-primary focus:outline-none shadow-sm">
+        <a href="../scan/ScanPage.html" aria-label="Open barcode scanner" class="absolute right-3 w-8 h-8 rounded-full flex items-center justify-center text-light-secondary hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_scanner</span>
+        </a>
+      </div>
+
+      <!-- Filter & Sort Row -->
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-2">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface shadow-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">filter_alt</span>
+            <span class="font-label text-label-md">Filters</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface shadow-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">sort</span>
+            <span class="font-label text-label-md">Sort</span>
+          </button>
+        </div>
+        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface shadow-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+          <span class="font-label text-label-md">Radius</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-4 flex flex-col gap-5">
+
+      <!-- Instant Discounts Hero Banner -->
+      <section aria-label="Promotions" class="relative rounded-xl overflow-hidden bg-light-primary border border-light-outline-variant shadow-sm min-h-[144px] flex items-center">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAH0TzPtZqoJtsxRSzKvB-E5m4qvwyPv1FAUm97MmPdpVUv8pt-itBRLKThehd-VyToiwYoY6ZnTz99jPwIzmr9i0UAKIz5um7kBxO2PgGHmKbKU8qMD6IthtpQxVQvHFwM5hpgXQgntpatqKTN2wJWVIiWhOo-w0nxQha-7BYUW4CEAqxaZSMY5EPrfqVPi8Uh4zZX2aJpn5UFNYuaTnItVVzqBfz2mo4WwGTEU5XjdKRUZEEdQD1IkN604Mvj1ns5lM0" alt="Fresh groceries basket" class="absolute inset-0 w-full h-full object-cover object-right opacity-90">
+        <div class="relative z-10 p-4 max-w-[65%] bg-light-primary/90 rounded-r-xl">
+          <h2 class="font-headline text-headline-md text-light-on-primary mb-1">Instant Discounts</h2>
+          <p class="font-body text-body-sm text-light-on-primary mb-3">Shop in-store and save <span class="font-semibold text-success">more!</span></p>
+          <a href="../mart/MartPage.html" class="inline-flex items-center justify-center rounded-full bg-light-secondary text-light-on-secondary px-4 py-1.5 font-label text-label-md">
+            Shop &amp; Save
+          </a>
+        </div>
+      </section>
+
+      <!-- Nearby Marts Grid -->
+      <section aria-labelledby="nearby-marts-heading" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 id="nearby-marts-heading" class="font-headline text-headline-md text-light-secondary">Nearby Marts</h2>
+          <span class="font-label text-label-md text-success">4 stores open</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 items-stretch">
+          <!-- Mart 1 -->
+          <a href="../mart/MartPage.html" class="flex flex-col rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-2.5 shadow-sm hover:border-light-secondary transition-colors duration-state-change">
+            <div class="relative rounded-md overflow-hidden h-24 mb-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDGj_62ppl2t0j_pwKNk8JKDvIccV3rnp9j1QszJgm0la5WGt3TRHCtawzdDlQkBpvym91r-pivLeQG-OfRA7r4zrn_LZndGeJ8z6OnmRAWJZBCMYE-OxatW6WZ4qKpvOEPOn22_DlbFp-EYHOnIJmuWF9YtpMIBC-E1cR_AQkJjYIeLAEX8T54e-K_1F3xqfZCMtELfLaMoCePulJvoExfewMqSHK6aAIqVm9cAGIyKlnQ5g" alt="Fresh Mart produce aisle" class="w-full h-full object-cover">
+              <span style="clip-path: polygon(16% 0%, 100% 0%, 100% 100%, 16% 100%, 0% 50%);" class="absolute bottom-1.5 right-1.5 inline-flex flex-col items-center bg-discount-gold text-on-discount-gold pl-3 pr-2 py-0.5 rounded-r-sm shadow-sm">
+                <span class="font-label text-[10px] font-bold leading-tight uppercase">UP TO</span>
+                <span class="font-title text-label-lg font-bold leading-none tabular-nums">30%</span>
+                <span class="font-label text-[10px] font-bold leading-tight uppercase">OFF</span>
+              </span>
+            </div>
+            <h3 class="font-title text-title-md text-light-secondary mb-0.5">Fresh Mart</h3>
+            <div class="flex items-center gap-1 text-body-sm text-light-on-surface-variant mb-1.5 tabular-nums">
+              <span class="material-symbols-outlined text-[14px] text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              <span class="font-semibold text-light-secondary">4.5</span>
+              <span>• 1.3 km</span>
+            </div>
+            <div class="mt-auto flex items-center justify-between pt-1 border-t border-light-surface-container">
+              <span class="inline-flex items-center gap-1 font-body text-body-sm text-success">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                Best offers
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+
+          <!-- Mart 2 -->
+          <a href="../mart/MartPage.html" class="flex flex-col rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-2.5 shadow-sm hover:border-light-secondary transition-colors duration-state-change">
+            <div class="relative rounded-md overflow-hidden h-24 mb-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCKz1r7nYtmPyXoH29nBFEobGJ3zoceDaXwoqQNLjPR5HGuo8J71CZo2CCMV4sHeMbZsZFKSpIWF7xbSVgRACrAGk4tIwq4sEd4em599dINJ0xtDgPXd-i5WnN5gpbj38Ob2FB28U3BSwjqhGBAFRakTcaMKosn_IydVTvere0qd8qMwJ2Rm0jcNrJHqHAeoh12v3cGIIpvFG8-3La0VSLBUzhAHRRClKoXRP7__0JqMVVVHCY" alt="Daily Mart grocery aisle" class="w-full h-full object-cover">
+              <span style="clip-path: polygon(16% 0%, 100% 0%, 100% 100%, 16% 100%, 0% 50%);" class="absolute bottom-1.5 right-1.5 inline-flex flex-col items-center bg-discount-gold text-on-discount-gold pl-3 pr-2 py-0.5 rounded-r-sm shadow-sm">
+                <span class="font-title text-label-lg font-bold leading-none tabular-nums">20%</span>
+                <span class="font-label text-[10px] font-bold leading-tight uppercase">OFF</span>
+              </span>
+            </div>
+            <h3 class="font-title text-title-md text-light-secondary mb-0.5">Daily Mart</h3>
+            <div class="flex items-center gap-1 text-body-sm text-light-on-surface-variant mb-1.5 tabular-nums">
+              <span class="material-symbols-outlined text-[14px] text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              <span class="font-semibold text-light-secondary">4.2</span>
+              <span>• 1.6 km</span>
+            </div>
+            <div class="mt-auto flex items-center justify-between pt-1 border-t border-light-surface-container">
+              <span class="inline-flex items-center gap-1 font-body text-body-sm text-success">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                Best offers
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+
+          <!-- Mart 3 -->
+          <a href="../mart/MartPage.html" class="flex flex-col rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-2.5 shadow-sm hover:border-light-secondary transition-colors duration-state-change">
+            <div class="relative rounded-md overflow-hidden h-24 mb-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsAJFM0uNiXcT3E4ESKtUK8bcgzsutGfI1j2NYlW6sNWoULSbBecKqxvGxQ-CO503pAi8PUU_47ngYLq7Pm2HNVenvYv6Hp-X6AmN76IFBouQ-pi1OO3nEZ2lXOsydI4S96l8JyOxwFMppWddqSFDuNwumW49nhbiumKNf8oFjmXMQh2pEmwdtvrJdNV8YdJzWtp-LK6zsMzL5_xIMAkSs0ti3rMquxRjcc50ym6b4BpONx8HVpsn4C2ZkEw" alt="Super Grocers interior" class="w-full h-full object-cover">
+              <span style="clip-path: polygon(16% 0%, 100% 0%, 100% 100%, 16% 100%, 0% 50%);" class="absolute bottom-1.5 right-1.5 inline-flex flex-col items-center bg-discount-gold text-on-discount-gold pl-3 pr-2 py-0.5 rounded-r-sm shadow-sm">
+                <span class="font-label text-[10px] font-bold leading-tight uppercase">UP TO</span>
+                <span class="font-title text-label-lg font-bold leading-none tabular-nums">25%</span>
+                <span class="font-label text-[10px] font-bold leading-tight uppercase">OFF</span>
+              </span>
+            </div>
+            <h3 class="font-title text-title-md text-light-secondary mb-0.5">Super Grocers</h3>
+            <div class="flex items-center gap-1 text-body-sm text-light-on-surface-variant mb-1.5 tabular-nums">
+              <span class="material-symbols-outlined text-[14px] text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              <span class="font-semibold text-light-secondary">4.3</span>
+              <span>• 1.8 km</span>
+            </div>
+            <div class="mt-auto flex items-center justify-between pt-1 border-t border-light-surface-container">
+              <span class="inline-flex items-center gap-1 font-body text-body-sm text-success">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                Best offers
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+
+          <!-- Mart 4 -->
+          <a href="../mart/MartPage.html" class="flex flex-col rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-2.5 shadow-sm hover:border-light-secondary transition-colors duration-state-change">
+            <div class="relative rounded-md overflow-hidden h-24 mb-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBeZ1EHXG7JZjplOlG_myr-EWA40gMplOh9_gvwjKvj3idz_fhd1PQuKEkK-77Pj08Zyxb5rOFD5lv9oIWTpXCa0nTnQJmvWdhPCty4EPryFm_4rezgqW3R_XuKpXC2AygAWwcyecrRSV6Tb5a3oDWki0s87fEfcNNiAK8mX2WDobTg39D3N5oGQoX5hQmzXeKe2cmOIROp5jS8B5KYFjtborxKA00BWUzcaiqvxtx0R6ay9AznmFvz7bIlKWSx" alt="Bazaar Express fresh food" class="w-full h-full object-cover">
+              <span style="clip-path: polygon(16% 0%, 100% 0%, 100% 100%, 16% 100%, 0% 50%);" class="absolute bottom-1.5 right-1.5 inline-flex flex-col items-center bg-discount-gold text-on-discount-gold pl-3 pr-2 py-0.5 rounded-r-sm shadow-sm">
+                <span class="font-label text-[10px] font-bold leading-tight uppercase">UP TO</span>
+                <span class="font-title text-label-lg font-bold leading-none tabular-nums">30%</span>
+                <span class="font-label text-[10px] font-bold leading-tight uppercase">OFF</span>
+              </span>
+            </div>
+            <h3 class="font-title text-title-md text-light-secondary mb-0.5">Bazaar Express</h3>
+            <div class="flex items-center gap-1 text-body-sm text-light-on-surface-variant mb-1.5 tabular-nums">
+              <span class="material-symbols-outlined text-[14px] text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              <span class="font-semibold text-light-secondary">4.6</span>
+              <span>• 2.0 km</span>
+            </div>
+            <div class="mt-auto flex items-center justify-between pt-1 border-t border-light-surface-container">
+              <span class="inline-flex items-center gap-1 font-body text-body-sm text-success">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                Best offers
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Main navigation" class="fixed bottom-9 left-0 right-0 max-w-[430px] mx-auto bg-light-surface-container-lowest border-t border-light-outline-variant px-2 py-2 z-40">
+      <div class="grid grid-cols-5 items-center">
+        <a href="../home/HomePage.html" class="flex flex-col items-center justify-center gap-0.5 text-success">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm font-bold">Home</span>
+        </a>
+        <a href="../orders/OrdersPage.html" class="relative flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-secondary">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">receipt_long</span>
+          <span class="font-label text-label-sm">Orders</span>
+        </a>
+        <a href="../scan/ScanPage.html" aria-label="Scan barcode or QR" class="flex flex-col items-center justify-center -mt-6">
+          <span class="w-14 h-14 rounded-full bg-light-primary text-light-on-primary border-4 border-light-surface-container-lowest shadow-md flex items-center justify-center">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">qr_code_scanner</span>
+          </span>
+          <span class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Scan</span>
+        </a>
+        <a href="../cart/CartPage.html" class="relative flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-secondary">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">shopping_cart</span>
+          <span class="font-label text-label-sm">Cart</span>
+        </a>
+        <a href="../accounts/AccountsPage.html" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant hover:text-light-secondary">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+          <span class="font-label text-label-sm">Accounts</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Android System Navigation Bar (Back, Home, Overview) -->
+    <div aria-label="Android system navigation" class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto h-9 bg-light-surface-container-lowest border-t border-light-outline-variant/60 flex items-center justify-around px-8 z-50 text-light-on-surface-variant">
+      <button type="button" aria-label="Back" class="p-1.5 rounded-full hover:bg-light-surface-container-low flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 4.5L6.5 12l11 7.5V4.5z"></path></svg>
+      </button>
+      <button type="button" aria-label="Home" class="p-1.5 rounded-full hover:bg-light-surface-container-low flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="7.5"></circle></svg>
+      </button>
+      <button type="button" aria-label="Overview" class="p-1.5 rounded-full hover:bg-light-surface-container-low flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"></rect></svg>
+      </button>
+    </div>
+
+  </div>
+
+
+</body></html>

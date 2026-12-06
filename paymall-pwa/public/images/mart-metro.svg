@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="msky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E0E7FF"/>
+      <stop offset="100%" stop-color="#EEF2FF"/>
+    </linearGradient>
+    <linearGradient id="matrium" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#msky)"/>
+  <rect y="236" width="400" height="64" fill="#CBD5E1"/>
+  <!-- Hypermarket Atrium -->
+  <rect x="36" y="60" width="328" height="176" rx="10" fill="#F8FAFC"/>
+  <rect x="36" y="60" width="328" height="44" rx="8" fill="url(#matrium)"/>
+  <text x="200" y="88" font-family="ui-sans-serif,system-ui,sans-serif" font-size="16" font-weight="800" letter-spacing="2" fill="#FFE089" text-anchor="middle">METRO HYPER</text>
+  <!-- Tall Glass Curtain Wall -->
+  <rect x="56" y="116" width="288" height="120" rx="6" fill="#E0E7FF" stroke="#312E81" stroke-width="4"/>
+  <line x1="152" y1="116" x2="152" y2="236" stroke="#312E81" stroke-width="3"/>
+  <line x1="248" y1="116" x2="248" y2="236" stroke="#312E81" stroke-width="3"/>
+  <!-- Illuminated Aisles Inside -->
+  <rect x="70" y="156" width="66" height="64" rx="4" fill="#FDE68A" opacity="0.8"/>
+  <rect x="168" y="156" width="64" height="80" rx="4" fill="#4338CA" opacity="0.22"/>
+  <rect x="264" y="156" width="66" height="64" rx="4" fill="#A7F3D0" opacity="0.8"/>
+</svg>

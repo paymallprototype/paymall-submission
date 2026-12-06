@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme {
+  --color-teal-soft: #72B6A7;
+  --color-teal-tint: #E6F4F0;
+  --color-discount-gold: #FFE089;
+  --color-on-discount-gold: #141918;
+  --color-success: #166534;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #DCFCE7;
+  --color-on-success-container: #14532D;
+  --color-info: #0F5257;
+  --color-on-info: #FFFFFF;
+  --color-info-container: #E0F2FE;
+  --color-on-info-container: #0C4A6E;
+
+  --color-light-primary: #DCFCE7;
+  --color-light-on-primary: #042014;
+  --color-light-primary-container: #CAEAD6;
+  --color-light-on-primary-container: #042014;
+  --color-light-secondary: #141918;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #EDF2EF;
+  --color-light-on-secondary-container: #181D1C;
+  --color-light-tertiary: #FFE089;
+  --color-light-on-tertiary: #241A00;
+  --color-light-tertiary-container: #FFEFCC;
+  --color-light-on-tertiary-container: #241A00;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #EFFCF8;
+  --color-light-on-background: #121E1C;
+  --color-light-surface: #EFFCF8;
+  --color-light-surface-dim: #CFDDD9;
+  --color-light-surface-bright: #EFFCF8;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #E9F7F3;
+  --color-light-surface-container: #E3F1ED;
+  --color-light-surface-container-high: #DDEBE7;
+  --color-light-surface-container-highest: #D8E5E1;
+  --color-light-on-surface: #121E1C;
+  --color-light-surface-variant: #DAE5E1;
+  --color-light-on-surface-variant: #3F4946;
+  --color-light-outline: #6F7976;
+  --color-light-outline-variant: #BEC9C5;
+  --color-light-inverse-surface: #273330;
+  --color-light-inverse-on-surface: #E6F4F0;
+  --color-light-inverse-primary: #8BD4C4;
+
+  --font-display: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+}
+
+@layer utilities {
+  .text-display-lg {
+    font-size: 36px;
+    line-height: 42px;
+    letter-spacing: -0.5px;
+    font-weight: 700;
+  }
+  .text-display-lg-mobile {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.3px;
+    font-weight: 700;
+  }
+  .text-headline-lg {
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: -0.25px;
+    font-weight: 700;
+  }
+  .text-headline-md {
+    font-size: 20px;
+    line-height: 26px;
+    letter-spacing: -0.2px;
+    font-weight: 700;
+  }
+  .text-title-lg {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .text-title-md {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+  }
+  .text-body-lg {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 400;
+  }
+  .text-body-md {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+  .text-body-sm {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.1px;
+    font-weight: 400;
+  }
+  .text-label-lg {
+    font-size: 14px;
+    line-height: 18px;
+    letter-spacing: 0.1px;
+    font-weight: 600;
+  }
+  .text-label-md {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2px;
+    font-weight: 600;
+  }
+  .text-label-sm {
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.3px;
+    font-weight: 600;
+  }
+  .text-mono-md {
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0.2px;
+    font-weight: 500;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.discount-tag-clip {
+  clip-path: polygon(16% 0%, 100% 0%, 100% 100%, 16% 100%, 0% 50%);
+}
